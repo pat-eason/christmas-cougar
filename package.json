@@ -1,0 +1,27 @@
+{
+  "name": "christmas-cougar",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "server": "vite build --ssr server/index.ts --outDir dist-server --logLevel warn && node dist-server/index.js",
+    "host": "npm run build && npm run server",
+    "design": "node scripts/build-kit.mjs"
+  },
+  "dependencies": {
+    "@fontsource/lilita-one": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

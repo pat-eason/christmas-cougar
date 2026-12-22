@@ -1,0 +1,568 @@
+/*
+ * The Christmas Cougar UI kit. Shared by the game and its design system.
+ * Every piece is a chunky sticker: ink outline, hard drop edge, a little gloss.
+ * Colours, spacing, radii and fonts come from tokens.json.
+ */
+
+.cc-root, .cc-root * { box-sizing: border-box; }
+.cc-root {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--snow);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ------------------------------------------------------------------- type */
+
+.cc-display, .cc-heading, .cc-shout {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+.cc-heading {
+  font-size: 1.875rem;
+  line-height: 1.1;
+  color: var(--gold);
+  text-shadow:
+    2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink),
+    1.5px 1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink), 1.5px -1.5px 0 var(--ink), -1.5px -1.5px 0 var(--ink),
+    0 6px 0 var(--ink);
+}
+.cc-shout {
+  font-size: 3rem;
+  line-height: 1.05;
+  color: var(--snow);
+  text-shadow:
+    3px 0 0 var(--ink), -3px 0 0 var(--ink), 0 3px 0 var(--ink), 0 -3px 0 var(--ink),
+    2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink),
+    0 8px 0 var(--ink);
+}
+.cc-label {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.cc-muted { color: var(--frost); }
+
+/* ------------------------------------------------------------------ panel */
+
+.cc-panel {
+  position: relative;
+  padding: 1.75rem var(--space-5) var(--space-5);
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.13), transparent 60%),
+    var(--night-800);
+  border: 4px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 3px var(--night-500), 0 8px 0 var(--ink), 0 1.25rem 2.5rem rgba(5, 3, 20, 0.55);
+}
+/* A drift of snow along the top edge. */
+.cc-snowcap {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  top: -0.85rem;
+  height: 1.9rem;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 0 var(--ink)) drop-shadow(0 -1.5px 0 var(--ink));
+}
+.cc-snowcap svg { display: block; width: 100%; height: 100%; }
+
+/* ----------------------------------------------------------------- buttons */
+
+.cc-btn {
+  --edge: var(--ink);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.4rem var(--space-4);
+  font: inherit;
+  color: var(--snow);
+  text-align: left;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 48%), var(--night-700);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-md);
+  box-shadow: 0 5px 0 var(--edge);
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.3, 1.9, 0.5, 1), background-color 0.1s;
+}
+.cc-btn__text { display: flex; flex-direction: column; min-width: 0; }
+.cc-btn__label { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.15; }
+.cc-btn__note { font-size: 0.8125rem; line-height: 1.3; color: var(--frost); }
+.cc-btn.is-focus {
+  --edge: var(--berry-deep);
+  background-color: var(--berry);
+  box-shadow: 0 0 0 3px var(--gold), 0 6px 0 3px var(--ink), 0 5px 0 var(--edge);
+  transform: translateX(0.5rem) scale(1.02);
+  z-index: 1;
+}
+.cc-btn.is-focus .cc-btn__note { color: var(--snow); }
+.cc-btn:active { transform: translate(0.5rem, 4px); box-shadow: 0 1px 0 var(--edge); }
+.cc-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+/* The paw that marks your place. */
+.cc-btn__paw {
+  position: absolute;
+  left: -1.55rem;
+  top: 50%;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin-top: -0.95rem;
+  color: var(--gold);
+  opacity: 0;
+  transform: translateX(-0.6rem) rotate(90deg);
+  pointer-events: none;
+}
+.cc-btn.is-focus .cc-btn__paw { opacity: 1; animation: cc-nudge 0.7s ease-in-out infinite; }
+@keyframes cc-nudge {
+  0%, 100% { transform: translateX(0) rotate(90deg); }
+  50% { transform: translateX(0.3rem) rotate(90deg); }
+}
+
+.cc-choice__value { display: flex; align-items: center; gap: var(--space-2); }
+.cc-choice__value b { display: flex; align-items: center; justify-content: center; gap: 0.4rem; min-width: 8.5rem; font-weight: 800; }
+.cc-choice__arrow {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  font-style: normal;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 2px 0 var(--ink);
+}
+.cc-choice__arrow svg { width: 0.7rem; height: 0.7rem; pointer-events: none; }
+.cc-btn.is-focus .cc-choice__arrow { background: var(--gold); }
+.cc-swatch {
+  display: inline-block;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* ------------------------------------------------------------------ glyphs */
+
+.cc-glyph { display: inline-block; height: 2.1rem; width: auto; flex: none; vertical-align: middle; overflow: visible; }
+.cc-glyph text { font-family: var(--font-display); text-anchor: middle; dominant-baseline: central; }
+
+.cc-prompt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0.3rem 1.25rem 0.3rem 0.45rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  white-space: nowrap;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 55%), var(--night-800);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 5px 0 var(--ink), 0 0.6rem 1.2rem rgba(5, 3, 20, 0.45);
+  animation: cc-pop 0.22s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+.cc-prompt--hot { background-color: var(--berry); box-shadow: 0 0 0 3px var(--gold), 0 6px 0 3px var(--ink); }
+.cc-prompt--hot .cc-glyph { animation: cc-bounce 0.55s ease-in-out infinite; }
+@keyframes cc-pop { from { transform: scale(0.6); } }
+@keyframes cc-bounce { 50% { transform: translateY(-4px) scale(1.08); } }
+
+.cc-prompts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); }
+
+.cc-hints {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-4);
+  padding: 0.25rem var(--space-4);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  background: rgba(11, 13, 43, 0.72);
+  border-radius: var(--radius-pill);
+}
+.cc-hint { display: inline-flex; align-items: center; gap: 0.35rem; }
+.cc-hint .cc-glyph { height: 1.45rem; }
+
+/* --------------------------------------------------------------- progress */
+
+.cc-ring {
+  --p: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  text-shadow: 0 2px 0 var(--ink), 0 0 6px var(--ink);
+}
+.cc-ring__dial {
+  display: grid;
+  place-items: center;
+  width: 4.6rem;
+  height: 4.6rem;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: conic-gradient(var(--gold) calc(var(--p) * 1turn), var(--night-700) 0);
+  box-shadow: 0 5px 0 var(--ink);
+}
+.cc-ring__dial > span {
+  display: grid;
+  place-items: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  background: var(--night-800);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+}
+.cc-ring__dial svg { width: 1.8rem; height: 1.8rem; }
+
+/* ----------------------------------------------------------------- meters */
+
+.cc-meter { --fill: var(--holly); display: flex; align-items: center; width: 15rem; }
+.cc-meter__badge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  color: var(--ink);
+  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.75), transparent 45%), var(--fill);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 3px 0 var(--ink);
+}
+.cc-meter__badge svg { width: 1.6rem; height: 1.6rem; }
+.cc-meter__body { flex: 1; min-width: 0; margin-left: -0.6rem; }
+.cc-meter__label { display: block; padding-left: 1rem; text-shadow: 0 2px 0 var(--ink), 0 0 6px var(--ink); }
+.cc-meter__label .cc-glyph { height: 1.25rem; margin-left: 0.3rem; }
+.cc-meter__track {
+  position: relative;
+  height: 1.05rem;
+  overflow: hidden;
+  background: var(--night-950);
+  border: 3px solid var(--ink);
+  border-left: 0;
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  box-shadow: 0 3px 0 var(--ink);
+}
+/* Candy-cane stripes, so a meter reads by pattern as well as colour. */
+.cc-meter__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0 28%, transparent 28% 72%, rgba(0, 0, 0, 0.22) 72%),
+    repeating-linear-gradient(115deg, var(--fill) 0 0.55rem, rgba(255, 255, 255, 0.55) 0.55rem 0.8rem, var(--fill) 0.8rem 1.05rem);
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+}
+.cc-meter--stamina { --fill: var(--holly); }
+.cc-meter--breath { --fill: var(--ice); }
+.cc-meter--noise { --fill: var(--ember); }
+.cc-meter--sense { --fill: var(--magic); }
+.cc-meter--pounce { --fill: var(--gold); }
+.cc-meter--bad { --fill: var(--berry); }
+.cc-meter--bad .cc-meter__badge { animation: cc-shake 0.3s linear infinite; color: var(--snow); }
+@keyframes cc-shake { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+
+/* ------------------------------------------------------ gift tag and list */
+
+.cc-tag {
+  position: relative;
+  min-width: 14rem;
+  padding: var(--space-3) var(--space-4) var(--space-3) 2rem;
+  color: var(--paper-ink);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-md);
+  box-shadow: 0 5px 0 var(--ink);
+  transform: rotate(-1.2deg);
+}
+/* The punched hole and its ribbon. */
+.cc-tag::before {
+  content: '';
+  position: absolute;
+  left: 0.6rem;
+  top: 0.85rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  background: var(--night-800);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--berry);
+}
+.cc-tag__title { display: block; font-family: var(--font-display); font-size: 1.1rem; }
+.cc-objective { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); font-weight: 800; }
+.cc-objective__box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+}
+.cc-objective__box svg { width: 1.25rem; height: 1.25rem; }
+.cc-objective.is-done { color: var(--holly-deep); }
+.cc-objective.is-done .cc-objective__box { background: var(--holly); transform: rotate(-6deg); }
+.cc-objective.is-done .cc-objective__text { text-decoration: line-through 2px; }
+
+.cc-kid { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-1); font-weight: 900; }
+.cc-kid__name { position: relative; }
+.cc-kid.is-mauled .cc-kid__name::after {
+  content: '';
+  position: absolute;
+  left: -0.2rem;
+  right: -0.2rem;
+  top: 48%;
+  height: 4px;
+  background: var(--berry);
+  border-radius: 4px;
+  transform: rotate(-4deg);
+}
+.cc-stamp {
+  padding: 0 0.4rem;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-sm);
+  transform: rotate(-5deg);
+}
+.cc-kid.is-mauled .cc-stamp { color: var(--berry); }
+.cc-kid.is-escaped .cc-stamp { color: var(--holly-deep); }
+.cc-kid.is-hiding .cc-stamp, .cc-kid.is-loose .cc-stamp { color: var(--paper-ink); }
+
+/* ------------------------------------------------------------------ timer */
+
+.cc-timer { display: flex; flex-direction: column; align-items: center; }
+/* The ornament's cap. */
+.cc-timer::before {
+  content: '';
+  width: 1.5rem;
+  height: 0.6rem;
+  background: var(--gold);
+  border: 3px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+}
+.cc-timer__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 8.5rem;
+  padding: 0.25rem 1.4rem 0.45rem;
+  background: radial-gradient(circle at 30% 18%, rgba(255, 255, 255, 0.45), transparent 30%), var(--night-700);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 5px 0 var(--ink);
+}
+.cc-timer__value { font-family: var(--font-display); font-size: 1.9rem; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.cc-timer--hunt .cc-timer__body { background-color: var(--berry); }
+
+/* ------------------------------------------------------------------ slots */
+
+.cc-slots { display: flex; justify-content: flex-end; gap: var(--space-2); }
+.cc-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.18), transparent 60%), var(--night-700);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 0 var(--ink);
+}
+.cc-slot svg { width: 2.2rem; height: 2.2rem; }
+.cc-slot.is-empty svg { opacity: 0.28; filter: grayscale(1); }
+.cc-slot__count {
+  position: absolute;
+  right: -0.45rem;
+  bottom: -0.5rem;
+  min-width: 1.35rem;
+  padding: 0 0.3rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  text-align: center;
+  color: var(--ink);
+  background: var(--gold);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+}
+.cc-recipe {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  background: var(--night-800);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 0 var(--ink);
+}
+.cc-recipe__text { display: flex; flex: 1; flex-direction: column; }
+.cc-recipe__name { font-family: var(--font-display); font-size: 1.05rem; line-height: 1.2; }
+.cc-recipe small { font-size: 0.75rem; color: var(--frost); }
+.cc-recipe .cc-glyph { height: 1.7rem; }
+.cc-recipe.is-ready { box-shadow: 0 0 0 3px var(--gold), 0 5px 0 3px var(--ink); }
+.cc-recipe.is-ready .cc-recipe__name { color: var(--gold); }
+
+/* ------------------------------------------------------- messages and FX */
+
+.cc-toast {
+  display: inline-block;
+  padding: var(--space-1) var(--space-4);
+  font-weight: 800;
+  background: var(--night-800);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 4px 0 var(--ink);
+  animation: cc-slide 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes cc-slide { from { transform: translateX(3rem); opacity: 0; } }
+
+.cc-banner { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); text-align: center; animation: cc-pop 0.35s cubic-bezier(0.3, 1.9, 0.5, 1); }
+
+.cc-comic {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 7vw, 5rem);
+  color: var(--gold);
+  white-space: nowrap;
+  text-shadow:
+    4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 4px 0 var(--ink), 0 -4px 0 var(--ink),
+    3px 3px 0 var(--ink), -3px 3px 0 var(--ink), 3px -3px 0 var(--ink), -3px -3px 0 var(--ink),
+    0 10px 0 var(--berry), 0 14px 0 var(--ink);
+}
+
+.cc-noise { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.cc-noise__arc { width: 7rem; height: 3.5rem; overflow: visible; animation: cc-ping 0.45s ease-out infinite alternate; }
+.cc-noise__tag {
+  padding: 0 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 900;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--ember);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+}
+@keyframes cc-ping { from { opacity: 0.65; } to { opacity: 1; } }
+
+/* ----------------------------------------------------------------- tables */
+
+.cc-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+.cc-table th, .cc-table td { padding: 0.2rem 0.6rem 0.2rem 0; text-align: left; vertical-align: middle; border-bottom: 2px solid rgba(191, 210, 255, 0.18); }
+.cc-table th { font-weight: 900; }
+.cc-table thead th { font-family: var(--font-display); font-weight: 400; font-size: 1rem; color: var(--gold); }
+.cc-table .cc-glyph { height: 1.6rem; margin-right: 0.2rem; }
+
+/* ------------------------------------------------------------------- logo */
+
+.cc-logo { position: relative; display: block; max-width: 100%; aspect-ratio: 1161 / 442; filter: drop-shadow(0 0.35rem 0 rgba(8, 8, 32, 0.55)); }
+.cc-logo__words { display: block; width: 100%; height: 100%; transform-origin: 50% 100%; animation: cc-logo-land 0.7s both; }
+/* A glint runs across the lettering now and then. */
+.cc-logo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 44%, rgba(255, 255, 255, 0.75) 49%, rgba(255, 255, 255, 0.75) 51%, transparent 56%) 130% 0 / 260% 100% no-repeat;
+  -webkit-mask: var(--logo-words) 0 0 / 100% 100%;
+  mask: var(--logo-words) 0 0 / 100% 100%;
+  animation: cc-logo-glint 7s 1.6s infinite;
+}
+/* 36 frames side by side: the cougar grins, glances, smirks and blinks. */
+.cc-logo__cat {
+  position: absolute;
+  z-index: 1;
+  left: 12.7476%;
+  top: 9.9548%;
+  width: 21.6193%;
+  height: 87.1041%;
+  background-size: 3600% 100%;
+  transform-origin: 50% 66%;
+  animation: cc-logo-burst 0.5s 0.55s both, cc-logo-idle 3s 1.05s steps(36, jump-none) infinite;
+}
+@keyframes cc-logo-land {
+  0% { transform: translateY(-140%) rotate(-3deg); }
+  45% { transform: scale(1.06, 0.86); }
+  65% { transform: scale(0.97, 1.05) translateY(-2%); }
+  82% { transform: scale(1.015, 0.98); }
+  100% { transform: none; }
+}
+@keyframes cc-logo-burst {
+  0% { transform: scale(0); }
+  45% { transform: scale(1.22) rotate(-5deg); }
+  70% { transform: scale(0.94) rotate(2deg); }
+  100% { transform: none; }
+}
+@keyframes cc-logo-idle { from { background-position-x: 0%; } to { background-position-x: 100%; } }
+@keyframes cc-logo-glint { 0% { background-position-x: 130%; } 16%, 100% { background-position-x: -30%; } }
+@media (prefers-reduced-motion: reduce) { .cc-logo__words, .cc-logo__cat, .cc-logo::after { animation: none; } }
+
+/* ---------------------------------------------------------------- loading */
+
+.cc-loading {
+  --p: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  height: 100%;
+  min-height: 22rem;
+  padding: var(--space-5) var(--space-5) var(--space-6);
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--night-950), var(--night-800) 75%, var(--night-700));
+}
+.cc-loading__snow { position: absolute; inset: 0; pointer-events: none; }
+.cc-loading__snow i {
+  position: absolute;
+  top: -5%;
+  background: var(--snow);
+  border-radius: 50%;
+  animation: cc-fall linear infinite;
+}
+@keyframes cc-fall { to { transform: translate(3rem, 110vh); } }
+.cc-loading__scene { position: relative; flex: 1; width: min(34rem, 100%); min-height: 8rem; }
+.cc-loading__scene svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cc-loading__peek { animation: cc-peek 4.2s ease-in-out infinite; }
+@keyframes cc-peek {
+  0%, 8% { transform: translateY(78px); }
+  22%, 40% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(2px) rotate(-9deg); }
+  64% { transform: translateY(2px) rotate(9deg); }
+  74% { transform: translateY(0) rotate(0deg); }
+  86%, 100% { transform: translateY(78px); }
+}
+.cc-loading__title { margin: var(--space-4) 0 var(--space-3); text-align: center; }
+.cc-loading__stage { font-family: var(--font-display); font-size: 1.2rem; min-height: 1.6em; }
+.cc-loading__bar { position: relative; width: min(30rem, 100%); margin: 2.2rem 0 var(--space-4); }
+.cc-loading__bar .cc-meter__track { height: 1.6rem; border-left: 3px solid var(--ink); border-radius: var(--radius-pill); }
+.cc-loading__fill { --fill: var(--berry); width: calc(var(--p) * 100%); transition: width 0.45s cubic-bezier(0.3, 1.3, 0.5, 1); }
+/* Paw prints walk along as the work gets done. */
+.cc-loading__paws { position: absolute; left: 0; right: 0; bottom: 100%; display: flex; justify-content: space-between; padding: 0 0.6rem 0.25rem; }
+.cc-loading__paws svg { width: 1.5rem; height: 1.5rem; color: var(--snow); opacity: 0.14; transition: opacity 0.2s, transform 0.3s cubic-bezier(0.3, 2.2, 0.5, 1); transform: rotate(90deg) scale(0.6); }
+.cc-loading__paws svg:nth-child(odd) { translate: 0 -0.4rem; }
+.cc-loading__paws svg.is-on { opacity: 1; transform: rotate(90deg) scale(1); color: var(--gold); }
+.cc-loading__tip { display: flex; align-items: center; gap: var(--space-3); max-width: 30rem; margin: 0; }
+.cc-loading__tip .cc-label { flex: none; color: var(--berry); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-btn, .cc-prompt, .cc-toast, .cc-banner { animation: none; transition: none; }
+  .cc-btn.is-focus .cc-btn__paw, .cc-prompt--hot .cc-glyph, .cc-meter--bad .cc-meter__badge, .cc-noise__arc { animation: none; }
+  .cc-loading__snow, .cc-loading__peek { animation: none; }
+  .cc-loading__snow i { display: none; }
+  .cc-loading__fill, .cc-loading__paws svg { transition: none; }
+}

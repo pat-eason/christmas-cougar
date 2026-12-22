@@ -1,0 +1,193 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>The Christmas Cougar: Instruction Booklet</title>
+<!-- The instruction booklet, one section per page. make.mjs prints it to docs/christmas-cougar-manual.pdf. -->
+<style>
+@font-face { font-family: Lilita; src: url(/node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2); }
+@font-face { font-family: Nunito; font-weight: 700; src: url(/node_modules/@fontsource/nunito/files/nunito-latin-700-normal.woff2); }
+@font-face { font-family: Nunito; font-weight: 900; src: url(/node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2); }
+@page { size: 130mm 183mm; margin: 0; }
+* { box-sizing: border-box; margin: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+body { font: 700 8.3pt/1.42 Nunito; color: #2a1730; background: #777; }
+.page { position: relative; width: 130mm; height: 183mm; overflow: hidden; break-after: page; padding: 22mm 10mm 13mm; background: #fffaf0; }
+.page:last-of-type { break-after: auto; }
+/* Coloured running heads, with the tab on the outside edge. */
+.page > header { position: absolute; inset: 0 0 auto; height: 15.5mm; display: flex; align-items: center; padding: 0 10mm; background: linear-gradient(#c22737, #8c1f2e); color: #fff; border-bottom: 1mm solid #ffc83c; }
+.page:nth-of-type(odd) > header { justify-content: flex-end; }
+.page.cat > header { background: linear-gradient(#2c3c86, #141a4c); }
+.page.map > header { background: linear-gradient(#2f7a48, #1b4a2c); }
+h1 { font: 400 19pt/1 Lilita; text-shadow: 0 0.6mm 0 rgba(20, 5, 20, 0.55); }
+h2 { font: 400 12.5pt/1.1 Lilita; color: #a01e2f; margin: 3.4mm 0 1mm; } h2:first-of-type { margin-top: 0; }
+.cat h2 { color: #2c3c86; } .map h2 { color: #22613a; }
+p + p { margin-top: 1.6mm; } ul, ol { padding-left: 4.6mm; } li { margin-bottom: 0.9mm; } li::marker { color: #c22737; font-weight: 900; }
+footer { position: absolute; bottom: 5mm; font: 400 10pt/1 Lilita; color: #8c1f2e; left: 10mm; } .page:nth-of-type(odd) footer { left: auto; right: 10mm; }
+.shot { display: block; width: 100%; border: 0.7mm solid #2a1730; border-radius: 1.6mm; box-shadow: 0 1mm 0 rgba(42, 23, 48, 0.25); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; align-items: start; } figure figcaption { font-size: 7pt; line-height: 1.3; margin-top: 1mm; color: #6b4d5f; }
+.tip { position: relative; margin-top: 4mm; padding: 2.6mm 3.4mm 2.6mm 17mm; background: #ffe9ad; border: 0.6mm solid #2a1730; border-radius: 2.4mm; font-size: 7.9pt; } .tip b { color: #a01e2f; }
+.tip [data-cat] { position: absolute; left: 1.6mm; bottom: -1mm; width: 14mm; }
+table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 0.75mm 1.4mm; border-bottom: 0.25mm solid #e2cfb4; vertical-align: middle; } thead th { font: 400 9pt Lilita; color: #a01e2f; border-bottom: 0.6mm solid #a01e2f; }
+[data-g] .cc-glyph { display: inline-block; height: 4.6mm; width: auto; vertical-align: -1.3mm; } td .cc-glyph { height: 5mm; vertical-align: middle; } .keys td, .keys th { padding-block: 1.05mm; }
+.shot + h2, .shot + h2:first-of-type, .shot + p { margin-top: 3.6mm; }
+.pad svg { display: block; width: 100%; } .pad text { font-family: Lilita; font-size: 12px; fill: #fff; text-anchor: middle; dominant-baseline: middle; stroke: #2a1730; stroke-width: 2.5px; paint-order: stroke; }
+.pad [data-b] { fill: #4a5bb8; stroke: #2a1730; stroke-width: 3; } .pad .pt-shell { fill: #e9e2f4; stroke: #2a1730; stroke-width: 4; } .pad .pt-well { fill: #1b2260; stroke: #2a1730; stroke-width: 3; } .pad .pt-dish { fill: rgba(8, 8, 32, 0.28); } .pad .pt-dead { fill: none; } .pad .pt-fill { fill: none; }
+.pad .calls line { stroke: #c22737; stroke-width: 1.6; } .pad .calls circle { fill: #c22737; } .pad .calls text { fill: #2a1730; stroke: none; font: 900 12.5px Nunito; } .pad .calls .l { text-anchor: end; } .pad .calls .r { text-anchor: start; }
+.cover { padding: 0; background: #0a1238 url(/docs/media/cover.jpg) 50% 0 / 112% auto; color: #fff; } .cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(6, 10, 50, 0.65), transparent 34%, transparent 76%, rgba(8, 6, 32, 0.88)); }
+.cover img { position: absolute; z-index: 1; left: 7mm; top: 9mm; width: 116mm; filter: drop-shadow(0 1.4mm 1.6mm rgba(0, 0, 20, 0.7)); }
+.cover b { position: absolute; z-index: 1; bottom: 11mm; left: 0; right: 0; text-align: center; font: 400 17pt/1 Lilita; letter-spacing: 0.09em; } .cover small { position: absolute; z-index: 1; bottom: 6mm; left: 0; right: 0; text-align: center; font: 700 7pt Nunito; }
+.warn { padding: 9mm; font-size: 8.8pt; line-height: 1.45; } .warn .box { border: 0.9mm solid #111; padding: 4mm; } .warn h2 { color: #111; text-align: center; font-size: 14pt; } .warn h3 { font: 900 9.2pt Nunito; margin-top: 3.4mm; } .warn .bar { background: #111; color: #ffd23d; text-align: center; font: 400 12pt/1 Lilita; padding: 2mm; margin-bottom: 3mm; }
+.toc { list-style: none; padding: 0; margin-top: 2mm; } .toc li { display: flex; align-items: baseline; gap: 1.5mm; font: 400 11.6pt/1.62 Lilita; margin: 0; } .toc i { flex: 1; border-bottom: 0.5mm dotted #c9a27e; } .toc b { font-weight: 400; color: #a01e2f; }
+.who { display: grid; grid-template-columns: 43mm 1fr; gap: 4mm; margin-bottom: 5mm; align-items: start; } .who .crop { height: 57mm; border: 0.7mm solid #2a1730; border-radius: 1.6mm; background-size: cover; }
+.stat { display: grid; grid-template-columns: 17mm 1fr; align-items: center; gap: 1.5mm; font-size: 7.4pt; } .stat i { height: 2.1mm; border: 0.35mm solid #2a1730; border-radius: 1mm; background: linear-gradient(90deg, #ffb52e var(--v), #fff var(--v)); }
+.traps { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; } .trap { padding: 2.4mm; background: #fff; border: 0.5mm solid #2a1730; border-radius: 2mm; font-size: 7.6pt; } .trap b { display: block; font: 400 10.5pt/1.2 Lilita; color: #a01e2f; } .trap u { text-decoration: none; color: #22613a; font-weight: 900; }
+.plans { display: flex; gap: 3mm; flex-wrap: wrap; margin-top: 3mm; } .plans figure { flex: 1 1 0; min-width: 32mm; } .plans img { width: 100%; border: 0.6mm solid #2a1730; border-radius: 1.2mm; background: #000; display: block; }
+.notes { position: relative; height: 136mm; margin-top: 4mm; } .notes i { position: absolute; left: 0; right: 0; height: 0.3mm; background: #cdb9d6; } .scrawl { font: 400 14pt/7.9mm 'Bradley Hand', 'Marker Felt', cursive; color: #2c3c86; padding-top: 1.2mm; }
+.back { background: #141a4c; color: #fff; text-align: center; padding: 16mm 12mm; } .back h2 { color: #ffc83c; } .back .fine { font-size: 6.6pt; line-height: 1.4; color: #b8bfe8; position: absolute; left: 12mm; right: 12mm; bottom: 11mm; }
+</style><body>
+
+<section class="page cover"><img src="/docs/media/logo.png"><b>INSTRUCTION BOOKLET</b><small>Please read before being hunted</small></section>
+
+<section class="page warn"><div class="box"><div class="bar">WARNING: PLEASE CAREFULLY READ THIS BOOKLET BEFORE GOING TO BED</div>
+  <h2>COUGAR SAFETY NOTICE</h2>
+  <p>A very small number of people (all of them badly behaved) may experience a cougar. This can happen even to children who have never been mauled before, and it happens most often on 24 December.</p>
+  <h3>STOP PLAYING IMMEDIATELY if you or your child notice any of the following:</h3>
+  <ul><li>Scratching noises from the chimney</li><li>Jingling with no obvious source</li><li>A smell of wet fur, soot and peppermint</li><li>Sudden loss of socks</li></ul>
+  <h3>TO REDUCE THE LIKELIHOOD OF A MAULING:</h3>
+  <ol><li>Sit as far from the fireplace as possible.</li><li>Do not play if you are tired, need sleep, or have been bad.</li><li>Play in a well-lit room, then turn the lights off behind you.</li><li>Take a 10 to 15 minute break every hour to apologise to somebody.</li></ol>
+  <h3>REGARDING YOUR SHOES</h3>
+  <p>Know where they are. We cannot stress this enough.</p>
+  <h3>REGARDING SANTA</h3>
+  <p>Mr. Claus accepts no liability for the cougar, which he describes as “a contractor”.</p></div>
+  <p style="text-align:center;margin-top:4mm">This is a parody. The cougar is not real. Your behaviour has been noted.</p></section>
+
+<section class="page"><header><h1>Contents</h1></header><ul class="toc"></ul>
+  <div class="tip"><svg viewBox="0 0 100 100" data-cat></svg><b>THANK YOU</b> for selecting The Christmas Cougar. Please keep this booklet somewhere safe, such as the place your shoes should have been.</div><footer></footer></section>
+
+<section class="page" data-title="The Story So Far"><header><h1>The Story So Far</h1></header>
+  <img class="shot" src="/docs/media/story.jpg" style="margin-bottom:4mm">
+  <p>Every Christmas Eve, Santa brings presents to all the good children. Everybody knows that part. There are songs about it.</p>
+  <p>But not every child is good. Some of them kick the heads off snowmen. And to those children Santa does not send coal, because coal is expensive, and it turned out that they quite liked it.</p>
+  <p>He sends <b>the Christmas Cougar</b>.</p>
+  <p>It comes down your chimney. It hunts you down. And it mauls you. It is wearing a little hat.</p>
+  <p>It is now two minutes to midnight. You are in your pyjamas. The doors are locked, somebody has moved your shoes, and there has just been a <i>thud</i> on the roof.</p>
+  <div class="tip"><svg viewBox="0 0 100 100" data-cat></svg><b>DID YOU KNOW?</b> You can see the story again at any time from the Settings menu.</div><footer></footer></section>
+
+<section class="page" data-title="Who’s Who"><header><h1>Who’s Who</h1></header>
+  <div class="who"><div class="crop" style="background-image:url(/docs/media/pick-kid.jpg);background-size:268%;background-position:20% 53%"></div><div><h2>The kid</h2><p>Small, quick and guilty. Fits under beds, inside wardrobes and through gaps that a cougar has to walk round. Sees the world from about a metre and a half up.</p><br>
+    <div class="stat">Speed<i style="--v:72%"></i></div><div class="stat">Stealth<i style="--v:88%"></i></div><div class="stat">Claws<i style="--v:3%"></i></div><div class="stat">Remorse<i style="--v:12%"></i></div></div></div>
+  <div class="who"><div class="crop" style="background-image:url(/docs/media/pick-cougar.jpg);background-size:268%;background-position:71% 53%"></div><div class="cat"><h2>The Christmas Cougar</h2><p>Sees in the dark, hears through floors and can smell where you walked. Not good with marbles. Has never once been thanked.</p><br>
+    <div class="stat">Speed<i style="--v:80%"></i></div><div class="stat">Stealth<i style="--v:55%"></i></div><div class="stat">Claws<i style="--v:100%"></i></div><div class="stat">Remorse<i style="--v:0%"></i></div></div></div>
+  <div class="tip"><svg viewBox="0 0 100 100" data-cat></svg><b>PLAYERS:</b> one cougar against one to four kids. Computer players fill any empty beds.</div><footer></footer></section>
+
+<section class="page" data-title="Getting Started"><header><h1>Getting Started</h1></header>
+  <h2>Title screen</h2><p>Press <span data-g="confirm:xbox"></span>, <span data-g="confirm:playstation"></span> or <span data-g="confirm:keyboard"></span> to begin. Then choose from:</p>
+  <img class="shot" src="/docs/media/home.jpg" style="margin:2.4mm 0">
+  <p><b>PLAY:</b> hide, seek and maul. <b>CUSTOMIZE:</b> pyjamas and pelts. <b>SETTINGS:</b> picture, sound, controls, and a screen for testing your controller.</p>
+  <div class="two" style="margin-top:3.4mm"><figure><img class="shot" src="/docs/media/pick-kid.jpg"><figcaption><b>PRACTICE.</b> Move the spotlight to choose who you are tonight.</figcaption></figure><figure><img class="shot" src="/docs/media/setup.jpg"><figcaption><b>SET UP THE ROUND.</b> Choose a map, how many others are playing, and the headstart: 60, 30 or 10 seconds.</figcaption></figure></div>
+  <footer></footer></section>
+
+<section class="page" data-title="Your Briefing"><header><h1>Your Briefing</h1></header><img class="shot" src="/docs/media/briefing.jpg">
+  <h2>Operation Silent Night</h2><p>While the house loads you will be briefed on it. Study this screen with the seriousness that it asks for.</p>
+  <ul><li><b>Overhead:</b> every floor from above, with you, your siblings, the exits and the chimney marked.</li><li><b>Objectives:</b> what you are supposed to be doing.</li><li><b>Intelligence:</b> how many ways out, how many hiding places, and how many siblings you should not rely on.</li><li><b>Threat level:</b> festive.</li></ul>
+  <div class="tip"><svg viewBox="0 0 100 100" data-cat></svg><b>READY?</b> Press <span data-g="confirm:xbox"></span>, <span data-g="confirm:playstation"></span> or <span data-g="confirm:keyboard"></span> to begin. Take longer than about nine seconds and the cougar starts without you.</div><footer></footer></section>
+
+<section class="page" data-title="Controls"><header><h1>Controls</h1></header>
+  <h2>Xbox controller</h2><div class="pad" data-pad="xbox"></div><h2>DualSense wireless controller</h2><div class="pad" data-pad="playstation"></div>
+  <p style="font-size:7.4pt;margin-top:2mm">Labels show <b>kid / cougar</b>. Sprinting also works by clicking the left stick. Push the left stick all the way to run.</p>
+  <div class="tip"><svg viewBox="0 0 100 100" data-cat></svg><b>NOT WORKING?</b> Choose <b>Settings</b>, then <b>Test controller</b>, and press everything. If you still cannot escape, it was not the controller.</div><footer></footer></section>
+
+<section class="page" data-title="Keyboard and Mouse"><header><h1>Keyboard and Mouse</h1></header>
+  <table class="keys"><thead><tr><th>Action</th><th>Keys</th><th>Xbox</th><th>PS5</th></tr></thead><tbody></tbody></table>
+  <div class="tip"><svg viewBox="0 0 100 100" data-cat></svg><b>PLUG AND PLAY:</b> pick up a controller at any time and the button prompts change to match it.</div><footer></footer></section>
+
+<section class="page" data-title="Being a Kid"><header><h1>Being a Kid</h1></header>
+  <ol style="font:400 12pt/1.35 Lilita;color:#a01e2f;margin-bottom:2.6mm"><li>Find your shoes, and put them on.</li><li>Find the key.</li><li>Get out!</li></ol>
+  <img class="shot" src="/docs/media/search.jpg">
+  <h2>Reading the screen</h2><ul><li><b>To do:</b> your list, ticked off as you go.</li><li><b>Stamina:</b> sprinting drains it. Run low and you pant, and panting is very easy to follow.</li><li><b>Breath:</b> how long you can hold it. Eight seconds, at best. Let go too late and you gasp.</li><li><b>Noise:</b> how loud you are being. Try not to be.</li></ul>
+  <h2>How far you can be heard</h2>
+  <div class="stat">Sneak<i style="--v:9%"></i></div><div class="stat">Walk<i style="--v:29%"></i></div><div class="stat">Run<i style="--v:65%"></i></div><div class="stat">Sprint<i style="--v:100%"></i></div><footer></footer></section>
+
+<section class="page" data-title="Hiding"><header><h1>Hiding</h1></header>
+  <img class="shot" src="/docs/media/hiding.jpg"><h2>Under, in and behind</h2>
+  <p>Beds, tables, wardrobes and more will take one child each. Press <span data-g="interact:xbox"></span> / <span data-g="interact:playstation"></span> / <span data-g="interact:keyboard"></span> to climb in. When the paws stop right in front of you, hold your breath with <span data-g="breath:xbox"></span> / <span data-g="breath:playstation"></span> / <span data-g="breath:keyboard"></span>.</p>
+  <h2>Leave no trace</h2><p>An open door and a lit lamp both say “a child was here”. Close and switch off as you go. Your scent lingers for about 25 seconds whatever you do, so keep moving.</p>
+  <h2>Squeeze through</h2><p>Kids can slip through gaps that the cougar cannot. It has to go round. Wave.</p>
+  <div class="tip"><svg viewBox="0 0 100 100" data-cat></svg><b>COUGAR’S TIP:</b> under the bed is a wonderful place to hide. Nobody would think of it. Please hide there.</div><footer></footer></section>
+
+<section class="page" data-title="Traps"><header><h1>Traps</h1></header>
+  <p>Search drawers and toy boxes for parts. Choose a trap with <span data-g="cycle:xbox"></span> / <span data-g="cycle:playstation"></span> / <span data-g="cycle:keyboard"></span>, then set it with <span data-g="primary:xbox"></span> / <span data-g="primary:playstation"></span> / <span data-g="primary:keyboard"></span>.</p>
+  <img class="shot" src="/docs/media/trap.jpg" style="margin:3mm 0">
+  <div class="traps"><div class="trap"><b>Marble slick</b><u>Marbles + tape</u><br>The cougar slips and is stunned. Dignity takes longer to recover.</div><div class="trap"><b>Jingle tripwire</b><u>String + jingle bell</u><br>Rings loudly and trips the cougar, even in the middle of a pounce.</div><div class="trap"><b>Brick minefield</b><u>Toy bricks + tape</u><br>Sore paws. Slows the cougar down. Parents will understand.</div><div class="trap"><b>Wind-up decoy</b><u>Wind-up toy + jingle bell</u><br>Makes a racket after four seconds. Be elsewhere by then.</div></div><footer></footer></section>
+
+<section class="page cat" data-title="Being the Cougar"><header><h1>Being the Cougar</h1></header>
+  <img class="shot" src="/docs/media/prowl.jpg"><h2>Prowl</h2><p>Maul every child before they get out. You see in the dark. They do not. Sneak to stay quiet, sprint to close the distance, and use air vents where the building has them.</p>
+  <h2>Pounce</h2><p>Leap with <span data-g="pounce:xbox"></span> / <span data-g="pounce:playstation"></span> / <span data-g="pounce:keyboard"></span>. Land on a child and the mauling begins. Miss, and you will need a moment.</p>
+  <h2>Maul</h2><p>A proper mauling takes six seconds. It is worth doing well, but the others will use the time to run.</p>
+  <div class="tip"><svg viewBox="0 0 100 100" data-cat></svg><b>LOCKED DOOR?</b> Keep holding <span data-g="interact:xbox"></span> / <span data-g="interact:playstation"></span> / <span data-g="interact:keyboard"></span> to claw through it. They will hear you. That is part of the fun.</div><footer></footer></section>
+
+<section class="page cat" data-title="Cougar Senses"><header><h1>Cougar Senses</h1></header>
+  <img class="shot" src="/docs/media/sense.jpg" style="height:54mm;object-fit:cover;object-position:50% 0"><h2>Smell and hearing</h2><p>Stand still and hold <span data-g="focus:xbox"></span> / <span data-g="focus:playstation"></span> / <span data-g="focus:keyboard"></span>. The colour drains away and the trails that children have left begin to show. Move, and it is gone.</p>
+  <h2>Loud noises</h2><p>Anything noisy appears on the edge of your screen, with a label saying what it was and which floor it came from.</p>
+  <h2>Clues</h2><ul><li>A door that was shut and now is not</li><li>A light nobody needs</li><li>Panting</li><li>A bed with feet</li></ul>
+  <img class="shot" src="/docs/media/mauling.jpg" style="margin-top:3mm;height:21mm;object-fit:cover;object-position:50% 45%"><footer></footer></section>
+
+<section class="page map" data-title="Maple Court"><header><h1>Maple Court</h1></header><img class="shot" src="/public/maps/house-out.webp" style="height:62mm;object-fit:cover">
+  <h2>A nice house on a quiet street</h2><p>Finished basement, garage, and bedrooms upstairs. Good for beginners, and for getting cornered in a bathroom.</p>
+  <h2>Ways out</h2><p>The front door, the back door, or the garage. The garage door opens slowly and everybody hears it.</p><div class="plans"><figure><img src="/public/maps/house-0.webp"><figcaption>Basement</figcaption></figure><figure><img src="/public/maps/house-1.webp"><figcaption>Ground floor</figcaption></figure><figure><img src="/public/maps/house-2.webp"><figcaption>Upstairs</figcaption></figure></div><footer></footer></section>
+
+<section class="page map" data-title="Frostwood Arms"><header><h1>Frostwood Arms</h1></header><img class="shot" src="/public/maps/apartment-out.webp" style="height:62mm;object-fit:cover">
+  <h2>Three floors of flats and a roof</h2><p>There is a lift, a stairwell and a balcony or two. The flats lock. It is windy up top, so hold on to your hat.</p>
+  <h2>Ways out</h2><p>Through the lobby. That is all.</p><h2>Watch out for</h2><p>The air vents. You cannot use them. It can.</p><div class="plans" data-floors="apartment"></div><footer></footer></section>
+
+<section class="page map" data-title="Hollyhock Manor"><header><h1>Hollyhock Manor</h1></header><img class="shot" src="/docs/media/mansion.jpg" style="height:52mm;object-fit:cover;object-position:50% 70%">
+  <h2>Far too much house</h2><p>Two sprawling floors of big rooms and big furniture. Plenty of places to hide, and a very long way to run.</p>
+  <h2>Ways out</h2><p>The front door or the back door.</p><h2>Watch out for</h2><p>The cuckoo clock. It makes a lovely racket. Wind it, then leave.</p><div class="plans" data-floors="mansion"></div><footer></footer></section>
+
+<section class="page" data-title="Customize"><header><h1>Customize</h1></header><img class="shot" src="/docs/media/customize.jpg">
+  <h2>The kid</h2><p>Six colours of pyjamas in four patterns. Nine haircuts: crew cut, side part, shaggy, mid length, curly, long, ponytail, pigtails and braids. Five hair colours, and four hats to put on top.</p>
+  <h2>The cougar</h2><p>Five coats including candy cane, four eye colours, hats, collars, and a choice of nose.</p>
+  <div class="tip"><svg viewBox="0 0 100 100" data-cat></svg><b>SECRET!</b> The Rudolph nose glows in the dark. It looks magnificent. It is also visible from the far end of a corridor.</div><footer></footer></section>
+
+<section class="page" data-title="Playing with Friends"><header><h1>Playing with Friends</h1></header><img class="shot" src="/docs/media/network.jpg">
+  <h2>You will need</h2><ul><li>Two to five computers on the same home network</li><li>Two to five people who are still speaking to each other</li></ul>
+  <h2>How to connect</h2><ol><li>On one computer, run <b>npm run host</b>. It shows an address.</li><li>Everybody opens that address in a browser and chooses <b>Play</b>, then <b>Network</b>.</li><li>One player picks <b>Host a game</b> and reads out the four-digit code.</li><li>The others pick <b>Join a game</b> and enter it.</li><li>Choose sides. Bots fill the empty places.</li></ol>
+  <div class="tip"><svg viewBox="0 0 100 100" data-cat></svg><b>CAUTION:</b> the code is the only lock on the door, so host on a network that you trust.</div><footer></footer></section>
+
+<section class="page" data-title="Santa’s Helpful Hints"><header><h1>Santa’s Helpful Hints</h1></header><h2>Kids</h2><ul class="hints"><li>Walking is quiet. Sprinting can be heard two floors away.</li><li>While the cougar is busy mauling someone, run. They would want you to.</li><li>Get mauled while you are holding the key and you drop it. Somebody else can pick it up.</li><li>Put the shoes <i>on</i>. Carrying them does not count.</li></ul><h2>Cougars</h2><ul><li>Stand still. Listen. They are terrible at this.</li><li>There are only so many ways out. Be near one.</li><li>If the floor is covered in marbles, consider a different floor.</li></ul>
+  <img class="shot" src="/docs/media/chimney.jpg" style="margin-top:4mm;height:50mm;object-fit:cover"><p style="font-size:7pt;color:#6b4d5f;margin-top:1mm">An experienced professional at work.</p><footer></footer></section>
+
+<section class="page" data-title="Notes"><header><h1>Notes</h1></header><div class="notes"><div class="scrawl">shoes = under the stairs??<br>key NOT in fridge<br>do not trust Doug<br>it can use the VENTS<br>say sorry about snowman</div></div><footer></footer></section>
+
+<section class="page back"><img src="/docs/media/logo.png" style="width:78mm"><h2 style="margin-top:7mm">CREDITS</h2><p>Made by<br><b style="font:400 15pt Lilita">Pat Eason</b></p><h2>LIMITED 90-DAY WARRANTY</h2><p>We warrant that this cougar will be free from defects in materials and workmanship until roughly the end of March. If it stops mauling during this period, do not attempt to repair it. Do not look at it. Leave out milk.</p><h2>STUCK?</h2><p>There is no hint line. There was, but it was staffed by the cougar.</p>
+  <svg viewBox="0 0 100 100" data-cat style="width:36mm;margin-top:7mm"></svg>
+  <p class="fine">A fan-made parody. Not affiliated with, endorsed or licensed by Nintendo, Sony or Microsoft, whose product names belong to them. No children, snowmen or cougars were harmed. RATED N for NAUGHTY.</p></section>
+
+<script type="module">
+  import { applyTheme } from '/src/ui/kit/theme.ts';
+  import { glyph, mascot } from '/src/ui/kit/kit.ts';
+  import { drawing } from '/src/ui/pad-test.ts';
+  applyTheme();
+  const $ = (s) => [...document.querySelectorAll(s)];
+  $('[data-g]').forEach((e) => { const [c, d] = e.dataset.g.split(':'); e.innerHTML = glyph(c, d); });
+  $('[data-cat]').forEach((e) => (e.innerHTML = mascot()));
+  const rows = [['Move', 'move'], ['Look', 'look'], ['Sneak (on or off)', 'sneak'], ['Run (kid)', 'run'], ['Sprint (kid)', 'sprint'], ['Sprint (cougar)', 'dash'], ['Search, open, maul', 'interact'], ['Hide, shoes, lift', 'use'], ['Hold breath (kid)', 'breath'], ['Choose a trap (kid)', 'cycle'], ['Set the trap (kid)', 'primary'], ['Pounce (cougar)', 'pounce'], ['Sense (cougar)', 'focus'], ['Pause', 'pause']];
+  document.querySelector('.keys tbody').innerHTML = rows.map(([n, c]) => `<tr><td>${n}</td><td>${glyph(c, 'keyboard')}</td><td>${glyph(c, 'xbox')}</td><td>${glyph(c, 'playstation')}</td></tr>`).join('');
+  for (const m of [['apartment', ['Lobby', 'Second floor', 'Third floor']], ['mansion', ['Ground floor', 'Upper floor']]]) document.querySelector(`[data-floors=${m[0]}]`).innerHTML = m[1].map((n, i) => `<figure style="min-width:0"><img src="/public/maps/${m[0]}-${i}.webp"><figcaption>${n}</figcaption></figure>`).join('');
+  // Call-outs: [text, from x, y, side, label y]
+  const calls = {
+    xbox: [['Hold breath / Sense', 304, 0, 0, 0], ['Move', 112, 104, 'l', 96], ['Sprint / Sprint', 66, 36, 'l', 40], ['Hold breath / Sense', 100, 10, 'l', 12], ['Choose trap', 160, 180, 'l', 236], ['Hold breath / Pounce', 330, 10, 'r', 12], ['Set trap / Pounce', 352, 36, 'r', 40], ['Choose trap', 321, 71, 'r', 70], ['Sneak', 347, 104, 'r', 98], ['Hide, shoes, lift', 297, 111, 'r', 126], ['Search, open, maul', 322, 133, 'r', 154], ['Look', 262, 172, 'r', 204], ['Pause', 238, 98, 't', 18]],
+    playstation: [['x', 0, 0, 0, 0], ['Choose trap', 104, 104, 'l', 96], ['Sprint / Sprint', 66, 36, 'l', 40], ['Hold breath / Sense', 100, 10, 'l', 12], ['Move', 158, 172, 'l', 236], ['Hold breath / Pounce', 330, 10, 'r', 12], ['Set trap / Pounce', 352, 36, 'r', 40], ['Choose trap', 327, 71, 'r', 70], ['Sneak', 353, 104, 'r', 98], ['Hide, shoes, lift', 303, 111, 'r', 126], ['Search, open, maul', 328, 133, 'r', 154], ['Look', 262, 172, 'r', 204], ['Pause', 280, 60, 't', 18]],
+  };
+  $('[data-pad]').forEach((e) => {
+    e.innerHTML = drawing(e.dataset.pad);
+    const svg = e.querySelector('svg');
+    svg.setAttribute('viewBox', '-130 -2 690 258');
+    svg.insertAdjacentHTML('beforeend', `<g class="calls">${calls[e.dataset.pad].slice(1).map(([t, x, y, s, ly]) => { const lx = s === 'l' ? -2 : s === 't' ? 224 : 422; return `<line x1="${x}" y1="${y}" x2="${lx}" y2="${s === 't' ? ly + 8 : ly}"/><circle cx="${x}" cy="${y}" r="3.2"/><text class="${s}" x="${s === 't' ? 210 : lx + (s === 'l' ? -5 : 5)}" y="${ly}">${t}</text>`; }).join('')}</g>`);
+  });
+  const pages = $('.page');
+  pages.forEach((p, i) => { const f = p.querySelector('footer'); if (f) f.textContent = i + 1; });
+  document.querySelector('.toc').innerHTML = pages.map((p, i) => (p.dataset.title ? `<li>${p.dataset.title}<i></i><b>${i + 1}</b></li>` : '')).join('');
+  const notes = document.querySelector('.notes');
+  for (let i = 1; i <= 17; i++) notes.insertAdjacentHTML('beforeend', `<i style="top:${i * 7.9}mm"></i>`);
+  await Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => console.error('missing', i.src)))]);
+  // A page that runs over is a page that loses its last line.
+  window.over = pages.filter((p) => !p.matches('.cover, .back') && [...p.children].some((c) => !c.matches('header, footer') && c.getBoundingClientRect().bottom > p.getBoundingClientRect().bottom - (p.matches('.warn') ? 8 : 40))).map((p) => p.dataset.title ?? p.className);
+  window.done = pages.length;
+</script>

@@ -1,0 +1,20 @@
+<!-- @dsCard group="Prompts" height=520 -->
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+body { margin: 0; background: linear-gradient(180deg, var(--night-950), var(--night-700)); }
+#stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5rem; padding: 1.75rem; min-height: 100vh; box-sizing: border-box; }
+</style></head><body>
+<div id="stage" class="cc-root"></div>
+<script>
+var cc = window.ChristmasCougar;
+var stage = document.getElementById('stage');
+var rows = [['keyboard','Keyboard and mouse'],['xbox','Xbox'],['playstation','DualSense']];
+var controls = ['interact','use','primary','pounce','focus','sneak','sprint','cycle','pause','move','look','nav','adjust'];
+stage.style.flexDirection = 'column';
+stage.innerHTML = rows.map(function (r) {
+  return '<div style="text-align:center"><div class="cc-label cc-muted" style="margin-bottom:.5rem">' + r[1] + '</div><div style="display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center">'
+    + controls.map(function (c) { return cc.glyph(c, r[0]); }).join('') + '</div></div>';
+}).join('') + '<div class="cc-prompts">' + cc.prompt('interact','xbox','Search wardrobe', true) + cc.prompt('use','xbox','Hide') + '</div>'
+  + cc.hints([['sneak','Sneak'],['sprint','Sprint'],['breath','Hold breath'],['pause','Pause']], 'playstation');
+</script>
+</body></html>

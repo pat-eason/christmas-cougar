@@ -1,0 +1,16 @@
+<!-- @dsCard group="HUD" height=300 -->
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+body { margin: 0; background: linear-gradient(180deg, var(--night-950), var(--night-700)); }
+#stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5rem; padding: 1.75rem; min-height: 100vh; box-sizing: border-box; }
+</style></head><body>
+<div id="stage" class="cc-root"></div>
+<script>
+var cc = window.ChristmasCougar;
+var stage = document.getElementById('stage');
+stage.innerHTML = '<div style="display:flex;flex-direction:column;gap:.8rem">'
+  + cc.meter('stamina','Stamina',0.72) + cc.meter('breath','Breath',0.5) + cc.meter('noise','Noise',0.35) + '</div>'
+  + '<div style="display:flex;flex-direction:column;gap:.8rem">' + cc.meter('sense','Sense',0.6) + cc.meter('pounce','Pounce',1) + cc.meter('bad','Winded',0.12) + '</div>'
+  + cc.ring(0.65,'shoe','Lacing up your shoes');
+</script>
+</body></html>

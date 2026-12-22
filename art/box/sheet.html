@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8">
+<!-- The paper inside each case: spine and front, at 10 px to the millimetre. make.mjs photographs it once per console. -->
+<style>
+@font-face { font-family: Lilita; src: url(/node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2); }
+@font-face { font-family: Nunito; font-weight: 900; src: url(/node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2); }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1440px; height: 1830px; display: flex; font: 900 26px/1.2 Nunito; color: #fff; overflow: hidden; }
+.spine { position: relative; width: 140px; height: 1830px; overflow: hidden; background: linear-gradient(#0a1650, #1b2a86 60%, #0a1650); }
+.front { position: relative; width: 1300px; height: 1830px; overflow: hidden; }
+.art { position: absolute; inset: 150px 0 0; background: url(cover.png) 50% 8% / 112% auto; }
+.art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(6, 10, 50, 0.72), transparent 30%, transparent 78%, rgba(8, 6, 32, 0.82)); }
+.band { position: absolute; inset: 0 0 auto; height: 150px; display: flex; align-items: center; padding: 0 56px; }
+.logo { position: absolute; left: 50%; top: 172px; width: 1130px; aspect-ratio: 1161 / 442; translate: -50% 0; filter: drop-shadow(0 12px 14px rgba(0, 0, 20, 0.75)); }
+.logo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.logo i { position: absolute; left: 12.7476%; top: 9.9548%; width: 21.6193%; height: 87.1041%; background: url(/src/ui/kit/logo-cat.webp) 0 0 / 3600% 100%; }
+.burst { position: absolute; right: 40px; top: 1080px; width: 330px; height: 330px; display: grid; place-content: center; text-align: center; rotate: 12deg; font: 400 54px/0.95 Lilita; color: #2a1730; background: #ffd23d; clip-path: polygon(50% 0, 60% 13%, 75% 6%, 79% 22%, 94% 25%, 88% 40%, 100% 50%, 88% 60%, 94% 75%, 79% 78%, 75% 94%, 60% 87%, 50% 100%, 40% 87%, 25% 94%, 21% 78%, 6% 75%, 12% 60%, 0 50%, 12% 40%, 6% 25%, 21% 22%, 25% 6%, 40% 13%); }
+.burst small { font-size: 34px; }
+.rating { position: absolute; left: 44px; bottom: 40px; width: 172px; height: 246px; padding: 8px; background: #fff; border: 6px solid #111; color: #111; text-align: center; font-size: 19px; }
+.rating b { display: grid; place-items: center; height: 160px; margin: 4px 0; background: #111; color: #fff; font: 400 156px/1 Lilita; rotate: -4deg; }
+.tag { position: absolute; left: 260px; right: 330px; bottom: 62px; font: 400 53px/1.05 Lilita; text-shadow: 0 5px 0 #1a0f2e; }
+.maker { position: absolute; right: 48px; bottom: 56px; text-align: right; font-size: 25px; line-height: 1.25; }
+.maker b { display: block; font: 400 42px/1 Lilita; color: #ffd23d; }
+.spine .name { position: absolute; left: 50%; top: 53%; white-space: nowrap; translate: -50% -50%; rotate: 90deg; font: 400 78px/1 Lilita; color: #ffb52e; text-shadow: 0 5px 0 #7c1a12; }
+.spine .name em { font-style: normal; color: #eaf3ff; text-shadow: 0 5px 0 #27408f; }
+.spine .paw { position: absolute; left: 25px; bottom: 34px; width: 90px; }
+.spine .sys { position: absolute; inset: 0 0 auto; height: 300px; display: grid; place-content: center; }
+.spine .sys span { writing-mode: vertical-rl; font-size: 32px; letter-spacing: 0.04em; }
+/* Told apart by the colours the shelves were sorted by. */
+.ps2 .band { background: linear-gradient(#1a1a22, #000); border-bottom: 5px solid #4a63d8; justify-content: flex-end; }
+.ps2 .band span { font: 300 66px/1 'Helvetica Neue'; letter-spacing: 0.2em; color: #b9c6ff; }
+.ps2 .sys { background: #000; } .ps2 .sys span { font: 400 34px 'Helvetica Neue'; letter-spacing: 0.12em; color: #b9c6ff; }
+.xbox .band { background: linear-gradient(#b6e02c, #6ea80c 55%, #4d7c05); border-bottom: 5px solid #0d1a00; }
+.xbox .band span { font: 900 italic 84px/1 'Helvetica Neue'; letter-spacing: 0.24em; color: #10200a; }
+.xbox .sys { background: linear-gradient(#b6e02c, #5f9708); } .xbox .sys span { font: 900 40px 'Helvetica Neue'; letter-spacing: 0.16em; color: #10200a; }
+.cube .band { background: linear-gradient(#3a3556, #16122a); border-bottom: 5px solid #8f84d8; justify-content: flex-end; }
+.cube .band span { font: 700 60px/1 'Helvetica Neue'; letter-spacing: 0.09em; color: #dcd7ff; }
+.cube .sys { background: #1f1a3a; } .cube .sys span { font: 700 32px 'Helvetica Neue'; letter-spacing: 0.09em; color: #dcd7ff; }
+</style>
+<body>
+  <div class="spine"><div class="sys"><span></span></div><div class="name"><em>The Christmas</em> Cougar</div>
+    <svg class="paw" viewBox="0 0 100 100" fill="#ffb52e"><ellipse cx="50" cy="66" rx="27" ry="22"/><ellipse cx="18" cy="42" rx="11" ry="15"/><ellipse cx="39" cy="24" rx="11" ry="16"/><ellipse cx="62" cy="24" rx="11" ry="16"/><ellipse cx="83" cy="42" rx="11" ry="15"/></svg></div>
+  <div class="front">
+    <div class="art"></div><div class="band"><span></span></div>
+    <div class="logo"><img src="/src/ui/kit/logo-words.webp"><i></i></div>
+    <div class="burst"><small>NOW WITH</small>REAL<br>MAULING</div>
+    <div class="rating">RATED<b>N</b>NAUGHTY</div>
+    <div class="tag">He knows if you’ve been bad or good. The cougar only cares about bad.</div>
+    <div class="maker"><b>Pat Eason</b>1 to 5 players</div>
+  </div>
+<script>
+  const which = new URLSearchParams(location.search).get('for') || 'ps2';
+  document.body.className = which;
+  const name = { ps2: 'PlayStation 2', xbox: 'XBOX', cube: 'NINTENDO GAMECUBE' }[which];
+  document.querySelectorAll('.band span, .sys span').forEach((s) => (s.textContent = name));
+</script>

@@ -1,0 +1,16 @@
+<!-- @dsCard group="HUD" height=220 -->
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+body { margin: 0; background: linear-gradient(180deg, var(--night-950), var(--night-700)); }
+#stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5rem; padding: 1.75rem; min-height: 100vh; box-sizing: border-box; }
+</style></head><body>
+<div id="stage" class="cc-root"></div>
+<script>
+var cc = window.ChristmasCougar;
+var stage = document.getElementById('stage');
+stage.style.flexDirection = 'column';
+stage.innerHTML = '<div class="cc-slots">' + cc.slot('marbles',2,'Marbles') + cc.slot('tape',1,'Tape') + cc.slot('string',0,'String') + cc.slot('bell',0,'Jingle bell') + cc.slot('bricks',0,'Toy bricks') + cc.slot('toy',1,'Wind-up toy') + '</div>'
+  + cc.recipe('Marble slick','Marbles + Tape','The cougar slips and is stunned', true, 'xbox')
+  + cc.recipe('Jingle tripwire','String + Jingle bell','Rings loudly and trips the cougar', false, 'xbox');
+</script>
+</body></html>

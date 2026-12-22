@@ -1,0 +1,80 @@
+{
+  "sfx": {
+    "breath": [
+      "sfx/breath_1.mp3"
+    ],
+    "cougarStep": [
+      "sfx/cougarStep_1.mp3",
+      "sfx/cougarStep_2.mp3",
+      "sfx/cougarStep_3.mp3",
+      "sfx/cougarStep_4.mp3",
+      "sfx/cougarStep_5.mp3"
+    ],
+    "cuckoo": [
+      "sfx/cuckoo_1.mp3"
+    ],
+    "door": [
+      "sfx/door_1.mp3"
+    ],
+    "maul": [
+      "sfx/maul_1.mp3"
+    ],
+    "menuBack": [
+      "sfx/menuBack_1.mp3"
+    ],
+    "menuSelect": [
+      "sfx/menuSelect_1.mp3"
+    ],
+    "menuStart": [
+      "sfx/menuStart_1.mp3"
+    ],
+    "pant": [
+      "sfx/pant_1.mp3"
+    ],
+    "roar": [
+      "sfx/roar_1.mp3"
+    ],
+    "search": [
+      "sfx/search_1.mp3"
+    ],
+    "step": [
+      "sfx/step_1.mp3",
+      "sfx/step_2.mp3",
+      "sfx/step_3.mp3",
+      "sfx/step_4.mp3",
+      "sfx/step_5.mp3"
+    ],
+    "switch": [
+      "sfx/switch_1.mp3"
+    ],
+    "unlock": [
+      "sfx/unlock_1.mp3"
+    ]
+  },
+  "voice": {
+    "cougar": "voice/cougar.mp3",
+    "cougarWins": "voice/cougarWins.mp3",
+    "escaped": "voice/escaped.mp3",
+    "garage": "voice/garage.mp3",
+    "key": "voice/key.mp3",
+    "kidsWin": "voice/kidsWin.mp3",
+    "mauled": "voice/mauled.mp3",
+    "myShoes": "voice/myShoes.mp3",
+    "naughty": "voice/naughty.mp3",
+    "prowl": "voice/prowl.mp3",
+    "shoesOn": "voice/shoesOn.mp3",
+    "story1": "voice/story1.mp3",
+    "story2": "voice/story2.mp3",
+    "story3": "voice/story3.mp3",
+    "story4": "voice/story4.mp3",
+    "story5": "voice/story5.mp3",
+    "story6": "voice/story6.mp3",
+    "story7": "voice/story7.mp3",
+    "story8": "voice/story8.mp3",
+    "unlocked": "voice/unlocked.mp3"
+  },
+  "music": {
+    "hunt": "music/hunt.mp3",
+    "menu": "music/menu.mp3"
+  }
+}

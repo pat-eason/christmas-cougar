@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-server
+.DS_Store
+.env
+# Captured and rendered frames, and the full-size trailer made from them.
+trailer/cache
+trailer/out
+__pycache__

@@ -1,0 +1,20 @@
+<!-- @dsCard group="Menus" height=420 -->
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+body { margin: 0; background: linear-gradient(180deg, var(--night-950), var(--night-700)); }
+#stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5rem; padding: 1.75rem; min-height: 100vh; box-sizing: border-box; }
+</style></head><body>
+<div id="stage" class="cc-root"></div>
+<script>
+var cc = window.ChristmasCougar;
+var stage = document.getElementById('stage');
+stage.innerHTML = '<div class="cc-panel" style="width:26rem">' + cc.snowcap()
+  + '<div class="cc-heading" style="margin-bottom:1rem">Kid practice</div>'
+  + '<div style="display:flex;flex-direction:column;gap:.75rem;padding-left:.75rem">'
+  + '<button class="cc-btn is-focus">' + cc.buttonBody('Practice as a kid', 'Hide, find your shoes and the key, get out') + '</button>'
+  + '<button class="cc-btn">' + cc.buttonBody('Wardrobe', 'Pyjamas and pelts') + '</button>'
+  + '<button class="cc-btn">' + cc.choiceBody('Map', 'Maple Court') + '</button>'
+  + '<button class="cc-btn">' + cc.choiceBody('Fur', cc.swatch('#c98a45') + 'Tawny') + '</button>'
+  + '</div></div>';
+</script>
+</body></html>
