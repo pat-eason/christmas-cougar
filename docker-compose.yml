@@ -1,0 +1,20 @@
+services:
+  game:
+    image: christmas-cougar:production
+    restart: unless-stopped
+    environment:
+      PORT: "80"
+      PUBLIC_URL: https://apps.pateason.dev/christmas-cougar/
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:80/').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      proxy:
+        aliases:
+          - christmas-cougar-web
+
+networks:
+  proxy:
+    external: true

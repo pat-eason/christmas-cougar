@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "server": "vite build --ssr server/index.ts --outDir dist-server --logLevel warn && node dist-server/index.js",
+    "build:server": "vite build --ssr server/index.ts --outDir dist-server --logLevel warn",
+    "server": "npm run build:server && node dist-server/index.js",
     "host": "npm run build && npm run server",
     "design": "node scripts/build-kit.mjs"
   },

@@ -1,0 +1,4 @@
+redir /christmas-cougar /christmas-cougar/
+handle_path /christmas-cougar/* {
+	reverse_proxy christmas-cougar-web:80
+}

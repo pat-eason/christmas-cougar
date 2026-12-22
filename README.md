@@ -69,6 +69,41 @@ While developing, run `npm run server` next to `npm run dev` instead.
 
 The last three drive Google Chrome, and the cases need Blender.
 
+## Deploy to DigitalOcean
+
+The hosted game lives at [apps.pateason.dev/christmas-cougar/](https://apps.pateason.dev/christmas-cougar/).
+Its Docker container serves both the built game and the multiplayer server.
+The shared Caddy proxy from `droplet-infra` handles HTTPS and forwards
+`/christmas-cougar/ws` to the server's WebSocket endpoint.
+
+GitHub Actions builds and tests the image on pull requests. Pushes to `main`
+and manual runs on `main` also transfer the image over SSH, start the container
+with Docker Compose in `~/apps/christmas-cougar`, install the app's route with
+`proxy-site`, and verify the public page and multiplayer connection.
+
+### One-time setup
+
+The droplet must already have Docker Compose, the external `proxy` network,
+Caddy, and the `proxy-site` command installed by `droplet-infra`.
+
+Create a deploy SSH key for this repository and authorize its public key
+for the droplet's deploy user. Add these GitHub Actions repository secrets:
+
+| Secret | Value |
+| --- | --- |
+| `DROPLET_HOST` | Droplet IP or hostname |
+| `DROPLET_USER` | SSH user (normally `deploy`) |
+| `DROPLET_SSH_KEY` | Private deploy key |
+| `DROPLET_KNOWN_HOSTS` | Verified SSH host key entry for the droplet |
+| `DROPLET_SSH_PORT` | Optional, defaults to 22 |
+
+Once these are configured, push to `main` or run the **Build & deploy Christmas
+Cougar** workflow. The server uses the public game URL in room invitations.
+Players can open the same URL and join using a four-digit room code.
+
+The server keeps rooms in memory. Redeploying restarts the server and ends
+active matches.
+
 ## Playing
 
 **Kids** (first person): find your shoes and put them on, find the key, get out.

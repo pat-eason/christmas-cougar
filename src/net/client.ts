@@ -19,7 +19,7 @@ export class Connection {
   }
 
   /** The game server shares an address with the page. */
-  static open(url = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`): Promise<Connection> {
+  static open(url = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${import.meta.env.BASE_URL}ws`): Promise<Connection> {
     return new Promise((resolve, reject) => {
       const socket = new WebSocket(url);
       const fail = () => reject(new Error('No game server answered.'));

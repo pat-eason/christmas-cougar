@@ -115,7 +115,12 @@ export class Online {
       };
       link.send(first);
     } catch {
-      if (attempt === this.attempt) this.fail('No game server', 'Start one with "npm run host", then open the address it prints.');
+      if (attempt === this.attempt) {
+        const hint = import.meta.env.BASE_URL === '/'
+          ? 'Start one with "npm run host", then open the address it prints.'
+          : 'The online service is unavailable. Try again in a moment.';
+        this.fail('No game server', hint);
+      }
     }
   }
 

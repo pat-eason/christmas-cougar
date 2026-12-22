@@ -9,7 +9,7 @@ import { DT } from '../src/sim/config';
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg',
-  '.woff': 'font/woff', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml',
+  '.woff': 'font/woff', '.woff2': 'font/woff2', '.json': 'application/json', '.webp': 'image/webp', '.svg': 'image/svg+xml',
 };
 
 export interface Options {
@@ -17,6 +17,8 @@ export interface Options {
   host: string;
   /** Folder holding the built game. */
   root: string;
+  /** Public game URL when served behind a reverse proxy. */
+  publicUrl?: string;
 }
 
 export interface Running {
@@ -32,7 +34,7 @@ function lanAddress(host: string): string {
   return all.find((n) => n && n.family === 'IPv4' && !n.internal)?.address ?? 'localhost';
 }
 
-export function serve({ port, host, root }: Options): Promise<Running> {
+export function serve({ port, host, root, publicUrl }: Options): Promise<Running> {
   const base = resolve(root);
   const http = createServer((request, response) => {
     void (async () => {
@@ -56,7 +58,7 @@ export function serve({ port, host, root }: Options): Promise<Running> {
     http.listen(port, host, () => {
       const bound = http.address();
       const actual = typeof bound === 'object' && bound ? bound.port : port;
-      const address = `http://${lanAddress(host)}:${actual}`;
+      const address = publicUrl ?? `http://${lanAddress(host)}:${actual}`;
       const hub = new Hub(address);
       const sockets = new WebSocketServer({
         server: http, path: '/ws', maxPayload: 4096,
