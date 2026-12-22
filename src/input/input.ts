@@ -39,6 +39,8 @@ export class Input {
   private axes = [0, 0, 0, 0];
   private stickHeld: MenuAction | null = null;
   private stickRepeat = 0;
+  private skipButton = '';
+  private skipTime = 0;
   private sneakToggle = false;
   yaw = 0;
   pitch = 0;
@@ -55,6 +57,7 @@ export class Input {
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
     window.addEventListener('blur', () => {
+      this.resetSkip();
       this.keys.clear();
       this.mouseDown.clear();
     });
@@ -120,8 +123,28 @@ export class Input {
     return this.hit('Escape', 'KeyP') || this.padPressed(B.menu);
   }
 
-  skipRequested(): boolean {
-    return this.hit('Space', 'Enter', 'KeyE', 'Mouse0') || this.padPressed(B.a) || this.padPressed(B.menu);
+  resetSkip(): void {
+    this.skipButton = '';
+    this.skipTime = 0;
+  }
+
+  /** Require a fresh press inside the cutscene, then one continuous second on that control. */
+  skipProgress(dt: number, story: boolean): number {
+    const buttons = ['Space', 'Enter', 'KeyE', 'Mouse0', `Pad${B.a}`, `Pad${B.menu}`];
+    if (story) buttons.push('Escape', 'KeyP');
+    for (const code of buttons) {
+      if (this.hit(code)) {
+        this.skipButton = code;
+        this.skipTime = 0;
+        break;
+      }
+    }
+    const code = this.skipButton;
+    const down = code === 'Mouse0' ? this.mouseDown.has(0)
+      : code.startsWith('Pad') ? this.padNow[Number(code.slice(3))] : this.keys.has(code);
+    if (!down) this.resetSkip();
+    else this.skipTime += dt;
+    return Math.min(1, this.skipTime);
   }
 
   /** Any key, click or button at all, apart from ones the browser or the desktop wants. */

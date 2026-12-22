@@ -234,6 +234,26 @@ function setup(side: Side, focus = 0): void {
   }, focus);
 }
 
+const skip = document.querySelector<HTMLElement>('#skip')!;
+
+function holdToSkip(dt: number, openingStory: boolean): boolean {
+  const progress = input.skipProgress(dt, openingStory);
+  if (skip.dataset.device !== input.device) {
+    skip.dataset.device = input.device;
+    skip.innerHTML = prompt('confirm', input.device, 'Hold to skip', false, 'busy');
+  }
+  skip.style.setProperty('--p', progress.toFixed(3));
+  skip.classList.remove('hidden');
+  return progress >= 1;
+}
+
+function clearSkip(): void {
+  skip.classList.add('hidden');
+  input.resetSkip();
+  // The last frame belongs to the cutscene, even when it ends naturally.
+  input.endFrame();
+}
+
 /** Tells the tale of the Christmas Cougar, then carries on. */
 function watchStory(after: () => void): void {
   menu.hide();
@@ -256,7 +276,7 @@ function endStory(): void {
   audio.hush();
   document.body.classList.remove('cinema');
   document.querySelector('#subtitle')!.textContent = '';
-  document.querySelector('#skip')!.classList.add('hidden');
+  clearSkip();
   document.querySelector('#fade')!.classList.remove('on');
   save.storySeen = true;
   persist();
@@ -593,6 +613,7 @@ function leaveMatch(): void {
   if (!match) return;
   audio.hush();
   audio.music(null);
+  if (match.intro) clearSkip();
   match.intro?.dispose();
   match.view.dispose();
   match = null;
@@ -689,7 +710,7 @@ function runMatch(dt: number, steps: number): void {
     const before = m.introT;
     // With friends, the curtain goes up when everyone has loaded.
     if (!m.net || m.net.started) m.introT += dt;
-    if (m.introT > 0.6 && input.skipRequested()) m.introT = INTRO_LENGTH;
+    if (m.introT > 0 && holdToSkip(dt, false)) m.introT = INTRO_LENGTH;
     while (m.cue < INTRO_CUES.length && INTRO_CUES[m.cue].at <= m.introT && m.introT < INTRO_LENGTH) {
       const cue = INTRO_CUES[m.cue++];
       document.querySelector('#subtitle')!.textContent = cue.text;
@@ -711,6 +732,7 @@ function runMatch(dt: number, steps: number): void {
       input.endFrame();
       return;
     }
+    clearSkip();
     m.intro.dispose();
     m.intro = null;
     hud.show(true);
@@ -805,10 +827,9 @@ const STORY_SOUNDS: Record<string, () => void> = {
 
 function runStory(dt: number): void {
   const s = story!;
-  const skip = document.querySelector<HTMLElement>('#skip')!;
   // The curtain waits a moment for the narrator to arrive.
   if (s.t > 0 || audio.ready || s.show.waited(dt)) s.t += dt;
-  if (s.t > 0.4 && (input.skipRequested() || input.pauseRequested())) return endStory();
+  if (holdToSkip(dt, true)) return endStory();
   while (s.cue < STORY_CUES.length && STORY_CUES[s.cue].at <= s.t) {
     const cue = STORY_CUES[s.cue++];
     if (cue.text !== undefined) document.querySelector('#subtitle')!.textContent = cue.text;
@@ -818,11 +839,6 @@ function runStory(dt: number): void {
   if (s.t >= STORY_LENGTH) return endStory();
   document.body.classList.add('cinema');
   document.querySelector('#fade')!.classList.toggle('on', s.t > STORY_LENGTH - 0.5);
-  if (skip.dataset.device !== input.device) {
-    skip.dataset.device = input.device;
-    skip.innerHTML = prompt('confirm', input.device, 'Skip');
-  }
-  skip.classList.remove('hidden');
   s.show.update(s.t);
   pipeline.render(s.show.scene, s.show.camera, clock, { focus: 0, danger: 0, interlace: save.settings.interlace });
   input.endFrame();

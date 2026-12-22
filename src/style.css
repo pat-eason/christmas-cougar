@@ -32,6 +32,8 @@ body {
 }
 #stage::before { top: 0; }
 #stage::after { bottom: 0; }
+/* Let the canvas receive mouse holds through the cutscene overlay. */
+#stage:has(#skip:not(.hidden)) { pointer-events: none; }
 body.cinema #stage::before, body.cinema #stage::after { height: 9cqh; }
 
 #subtitle {
