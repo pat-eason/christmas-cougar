@@ -30,10 +30,16 @@ function scene(gap: number) {
 describe('what each side is told', () => {
   it('shows the cougar a kid in plain sight and nothing about one elsewhere', () => {
     const { world, kid, other } = scene(1.5);
+    world.lamps[0] = true;
+    other.flashlight = other.flashlightOn = true;
+    kid.flashlight = kid.flashlightOn = true;
     other.inventory.bell = 2;
     other.hasKey = true;
     const snap = snapshotFor(world, cougarView(), new Map());
     expect(snap.kids[0]).toMatchObject({ x: kid.x, z: kid.z, floor: 1 });
+    expect(snap.lamps[0]).toBe(true);
+    expect(snap.kids[0].flashlightOn).toBe(true);
+    expect(snap.kids[1].flashlightOn).toBe(false);
     expect(snap.kids[0].unseen).toBeFalsy();
     expect(snap.kids[1]).toMatchObject({ unseen: true, floor: -1, x: 0, z: 0, hasKey: false });
     expect(snap.kids[1].inventory.bell).toBe(0);

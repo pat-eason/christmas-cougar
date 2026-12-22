@@ -101,6 +101,8 @@ export function logo(width = '34rem'): string {
 export const TIPS = [
   'Hold your breath when the cougar is close to your hiding place.',
   'Walking is quiet. Sprinting can be heard two floors away.',
+  'Search a bedroom for a flashlight. Stand close and aim it at furniture to search in the dark.',
+  'Use a wall switch for overheads or turn on a nearby lamp. Hallway light alone is too dim to search.',
   'Close doors and turn off lights behind you. Open ones tell the cougar where you have been.',
   'Run out of stamina and you will pant. Panting is very easy to follow.',
   'The garage door is a way out, but it opens slowly and everyone hears it.',

@@ -86,6 +86,9 @@ export function reachFor(world: World, level: Level, noise: Noise): Reach | null
     near = d;
     best = p;
   };
+  if (noise.kind === 'switch') for (const l of world.map.lamps) {
+    if (l.floor === kid.floor) offer(new THREE.Vector3(l.x, l.floor * FLOOR_H + l.height + (l.model === 'tableLamp' ? 0.2 : 1.2), l.z));
+  }
   if (noise.kind === 'switch') for (const s of world.map.switches) if (s.floor === kid.floor) offer(new THREE.Vector3(s.x, s.floor * FLOOR_H + 1.22, s.z));
   for (const d of world.map.doors) {
     if (d.floor !== kid.floor || (noise.kind === 'door' && Math.hypot(d.cx - noise.x, d.cz - noise.z) > 0.1)) continue;

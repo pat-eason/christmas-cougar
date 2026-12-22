@@ -6,6 +6,7 @@
  * Furniture surfaces (oak, fabric, leather...) are painted in near-greys so a
  * vertex colour can tint them any way.
  */
+import { flats } from '../maps/flat-styles';
 import * as THREE from 'three';
 
 type G = CanvasRenderingContext2D;
@@ -472,6 +473,37 @@ const portrait: Paint = (g, s, rnd) => {
   stroke(g, '#7a3b36', 2.4, [[55, 80], [64, 77], [73, 80]]);
 };
 
+const duchess: Paint = (g, s, rnd) => {
+  fill(g, '#25433e', 0, 0, s, s);
+  mottle(g, s, rnd, 20, 24, 0.2);
+  disc(g, '#872c48', 64, 129, 49, 38);
+  disc(g, '#422734', 64, 50, 32, 42);
+  disc(g, '#e9b994', 64, 62, 22, 28);
+  disc(g, '#422734', 55, 33, 20, 15);
+  for (const side of [-1, 1]) {
+    disc(g, '#33212a', 64 + side * 9, 59, 3);
+    disc(g, '#ffe692', 64 + side * 25, 77, 4, 6);
+  }
+  stroke(g, '#a64042', 3, [[58, 77], [70, 77]]);
+  for (let i = -4; i <= 4; i++) disc(g, '#ffebbb', 64 + 5 * i, 104 - i * i * 0.65, 3);
+};
+
+const hound: Paint = (g, s, rnd) => {
+  fill(g, '#553043', 0, 0, s, s);
+  mottle(g, s, rnd, 20, 24, 0.2);
+  disc(g, '#bb7538', 64, 124, 36, 42);
+  disc(g, '#d59958', 64, 55, 34, 39);
+  for (const side of [-1, 1]) {
+    disc(g, '#633323', 64 + side * 33, 58, 12, 35);
+    disc(g, '#271929', 64 + side * 13, 50, 5, 7);
+    disc(g, '#fffdeb', 65 + side * 13, 48, 2);
+    disc(g, '#ffdfac', 64 + side * 9, 74, 14, 11);
+  }
+  disc(g, '#271929', 64, 65, 9, 6);
+  fill(g, '#9e2432', 36, 94, 56, 9);
+  disc(g, '#efc051', 64, 106, 7);
+};
+
 const stillLife: Paint = (g, s, rnd) => {
   fill(g, '#294b46', 0, 0, s, s);
   mottle(g, s, rnd, 20, 24, 0.2);
@@ -557,7 +589,44 @@ const PAINTERS: Record<string, Painter> = {
   concrete: tile(concrete('#7c7c7e', false), 2),
   snow: tile(snow, 3),
   roof: tile(roof, 1.6),
-  ceiling: tile(ceiling, 2),
+  ceiling: tile(plaster('#d6d0c4'), 2),
+  ceilingTiles: tile(ceiling, 2),
+  winterGlass: fit((g, s, rnd) => {
+    const sky = g.createLinearGradient(0, 0, 0, s);
+    sky.addColorStop(0, '#1d315e');
+    sky.addColorStop(1, '#809ed4');
+    g.fillStyle = sky;
+    g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 45; i++) disc(g, '#c3dcff', rnd() * s, rnd() * s, rnd() * 1.6);
+    for (const x of [6, 37, 102, 123]) {
+      const top = 45 + rnd() * 50;
+      for (let k = 0; k < 5; k++) {
+        const y = top + k * 12;
+        g.fillStyle = '#344e79';
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x - 8 - k * 4, y + 26);
+        g.lineTo(x + 8 + k * 4, y + 26);
+        g.fill();
+      }
+    }
+    for (const x of [46, 62]) stroke(g, '#cedfff33', x === 46 ? 10 : 4, [[x, 0], [x - 46, s]]);
+    for (let i = 0; i < 390; i++) {
+      const edge = rnd() ** 3;
+      disc(g, '#d8eeff80', rnd() * s, s - edge * 19, rnd() * 4);
+      disc(g, '#d8eeff55', i % 2 ? edge * 9 : s - edge * 9, rnd() * s, rnd() * 3);
+    }
+  }),
+  doorPanel: fit((g, s, rnd) => {
+    oak(g, s, rnd);
+    for (const [inset, light, dark] of [[0, '#fff9', '#24151399'], [6, '#241513bb', '#fff6']] as const) {
+      const span = s - inset * 2;
+      fill(g, light, inset, inset, span, 4);
+      fill(g, light, inset, inset, 6, span);
+      fill(g, dark, inset, s - inset - 4, span, 4);
+      fill(g, dark, s - inset - 6, inset, 6, span);
+    }
+  }),
 
   wallpaperGreen: tile(damask('#4f7258', '#486a51', 'rgba(196,214,150,0.55)'), 1.5),
   wallpaperRed: tile(damask('#8e3d3b', '#833634', 'rgba(232,170,110,0.5)'), 1.5),
@@ -584,6 +653,8 @@ const PAINTERS: Record<string, Painter> = {
   rugGreen: fit(rug('#356648', '#163224', '#c4903c', '#e6dcb6')),
   paintingLandscape: fit(landscape),
   paintingPortrait: fit(portrait),
+  paintingDuchess: fit(duchess),
+  paintingHound: fit(hound),
   paintingStill: fit(stillLife),
   poster: fit(poster),
   screen: fit(screen),
@@ -615,6 +686,18 @@ const PAINTERS: Record<string, Painter> = {
     for (let k = -s; k < s * 2; k += 64) stroke(g, '#c4232d', 22, [[k, 0], [k + s, s]]);
   }, 0.5),
 };
+
+// A small brass plate for each occupied flat.
+for (const unit of Object.keys(flats)) {
+  PAINTERS[unit] = fit((g, s) => {
+    fill(g, '#cda053', 0, 0, s, s);
+    fill(g, '#392423', 4, 7, s - 8, s - 14);
+    g.fillStyle = '#ffe297';
+    g.font = 'bold 78px Georgia, serif';
+    g.textAlign = 'center';
+    g.fillText(unit, s / 2, 91, 106);
+  });
+}
 
 export type TextureKey = string;
 export const TEXTURE_KEYS: TextureKey[] = Object.keys(PAINTERS);

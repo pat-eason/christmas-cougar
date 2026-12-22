@@ -150,6 +150,7 @@ export class Hud {
       objectives = tag('To do',
         objective(kid.shoesOn ? 'Shoes on' : kid.shoesFound ? 'Put your shoes on' : 'Find your shoes', kid.shoesOn, 'shoe')
         + objective(keyText, !!holder || unlocked, 'key')
+        + (kid.flashlight ? objective(kid.flashlightOn ? 'Flashlight on' : 'Flashlight off', false, 'flashlight') : '')
         + objective('Get out of the building', kid.status === 'escaped', 'door'));
 
       const near = cougar.floor === kid.floor ? Math.hypot(cougar.x - kid.x, cougar.z - kid.z) : Infinity;

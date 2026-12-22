@@ -6,7 +6,7 @@
 export type Device = 'keyboard' | 'xbox' | 'playstation';
 
 export type Control =
-  | 'interact' | 'use' | 'primary' | 'focus' | 'breath' | 'sneak' | 'sprint' | 'cycle'
+  | 'flashlight' | 'interact' | 'use' | 'primary' | 'focus' | 'breath' | 'sneak' | 'sprint' | 'cycle'
   | 'pause' | 'confirm' | 'back' | 'move' | 'look' | 'run' | 'nav' | 'adjust' | 'pounce' | 'dash';
 
 const INK = 'var(--ink)';
@@ -53,11 +53,11 @@ const trigger = (text: string) =>
 const stick = (side: 'L' | 'R') =>
   svg(40, disc('var(--night-500)', `<circle cx="20" cy="19.5" r="10.5" fill="var(--paper)" stroke="${INK}" stroke-width="2.5"/>${word(20, 20, side, 13, INK)}`), `${side === 'L' ? 'left' : 'right'} stick`);
 
-const dpad = (lit: 'vertical' | 'horizontal') => {
+const dpad = (lit: 'vertical' | 'horizontal' | 'down') => {
   const arm = (d: string, on: boolean) => `<path d="${d}" fill="${on ? 'var(--gold)' : 'var(--paper)'}"/>`;
   const v = lit === 'vertical';
   return svg(40, `<path d="M14 4h12v10h10v12H26v10H14V26H4V14h10Z" fill="${INK}" transform="translate(0 2.5)" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
-    ${arm('M14 4h12v10l-6 6-6-6Z', v)}${arm('M26 14h10v12H26l-6-6Z', !v)}${arm('M26 26v10H14V26l6-6Z', v)}${arm('M14 26H4V14h10l6 6Z', !v)}
+    ${arm('M14 4h12v10l-6 6-6-6Z', v)}${arm('M26 14h10v12H26l-6-6Z', lit === 'horizontal')}${arm('M26 26v10H14V26l6-6Z', v || lit === 'down')}${arm('M14 26H4V14h10l6 6Z', lit === 'horizontal')}
     <path d="M14 4h12v10h10v12H26v10H14V26H4V14h10Z" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`, `d-pad ${lit}`);
 };
 
@@ -87,6 +87,7 @@ function mouse(button: 'left' | 'right' | 'move'): string {
 const many = (...keys: string[]) => keys.map(keycap).join('');
 
 const KEYBOARD: Record<Control, () => string> = {
+  flashlight: () => keycap('T'),
   interact: () => keycap('E'), use: () => keycap('F'), primary: () => keycap('G'), pounce: () => mouse('left'),
   focus: () => mouse('right'), breath: () => keycap('V'), sneak: () => keycap('C'), sprint: () => keycap('Space'),
   dash: () => keycap('Shift'), run: () => keycap('Shift'), cycle: () => many('Q', 'R'), pause: () => keycap('Esc'),
@@ -99,6 +100,7 @@ const XBOX: Record<Control, () => string> = {
   focus: () => trigger('LT'), breath: () => trigger('RT'), sneak: () => xbox('B'), sprint: () => bumper('LB'),
   dash: () => bumper('LB'), run: () => stick('L'), cycle: () => xbox('Y'), pause: () => menuButton('Menu button'),
   confirm: () => xbox('A'), back: () => xbox('B'), move: () => stick('L'), look: () => stick('R'),
+  flashlight: () => dpad('down'),
   nav: () => dpad('vertical'), adjust: () => dpad('horizontal'),
 };
 
@@ -107,6 +109,7 @@ const PLAYSTATION: Record<Control, () => string> = {
   focus: () => trigger('L2'), breath: () => trigger('R2'), sneak: () => playstation('circle'), sprint: () => bumper('L1'),
   dash: () => bumper('L1'), run: () => stick('L'), cycle: () => playstation('triangle'), pause: () => menuButton('Options button'),
   confirm: () => playstation('cross'), back: () => playstation('circle'), move: () => stick('L'), look: () => stick('R'),
+  flashlight: () => dpad('down'),
   nav: () => dpad('vertical'), adjust: () => dpad('horizontal'),
 };
 
@@ -120,6 +123,7 @@ export function glyph(control: Control, device: Device): string {
 const sticker = (body: string) => `<g stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${body}</g>`;
 
 const ICONS = {
+  flashlight: sticker(`<path d="M5 19h16v8H5z" fill="#d84a36"/><path d="M18 19l7-4v16l-7-4z" fill="var(--gold)"/><path d="M29 15v3m0 4v2m0 4v2" stroke="#fff4bd"/>`),
   shoe: sticker(`<path d="M4 9l8-1q2 6 8 8t8 4q2 2 1 5H5q-3-1-2-7Z" fill="#e8413a"/><path d="M3 24h27v4q0 2-3 2H6q-3 0-3-3Z" fill="#fffaf0"/><path d="M13 13l4-2M16 17l4-2" stroke="#fffaf0" stroke-width="2"/>`),
   key: sticker(`<path d="M14 14l14 14v4h-6v-4h-4v-4h-4l-4-4Z" fill="var(--gold)"/><circle cx="10" cy="10" r="8" fill="var(--gold)"/><circle cx="9" cy="9" r="2.6" fill="${INK}"/>`),
   door: sticker(`<path d="M7 30V6q0-3 3-3h12q3 0 3 3v24Z" fill="#b5733c"/><path d="M11 8h10v7H11zM11 19h10v7H11z" fill="#8d5327"/><circle cx="21" cy="17" r="1.6" fill="var(--gold)"/><path d="M3 30h26" fill="none"/>`),

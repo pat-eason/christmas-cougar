@@ -16,6 +16,11 @@ const spec = (
 ): FurnitureSpec => ({ label, w, d, h, solid: true, ...extra });
 
 export const FURNITURE = {
+  doubleBed: spec('double bed', 2.4, 2.1, 0.6, { hide: 'under' }),
+  sewingDesk: spec('sewing desk', 1.4, 0.7, 0.8, { hide: 'under', search: true }),
+  bench: spec('bench', 1.4, 0.5, 0.51),
+  sideboard: spec('sideboard', 2.1, 0.6, 0.94, { search: true }),
+  musicStand: spec('music stand', 0.55, 0.38, 1.35),
   bed: spec('bed', 1.2, 2.1, 0.6, { hide: 'under' }),
   wardrobe: spec('wardrobe', 1.2, 0.65, 2.1, { hide: 'in', search: true }),
   dresser: spec('dresser', 1.2, 0.5, 1.0, { search: true }),

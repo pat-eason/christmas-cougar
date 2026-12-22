@@ -2,7 +2,7 @@
 
 Target: something that could have shipped on PS2 or GameCube around 2002–2005.
 Soft picture, chunky exaggerated shapes, painted textures, a few strong coloured
-lights. Check new work against this file.
+lights. Check new work against this file and the [model and environment review](art-pass.md).
 
 Images below are linked from their source pages, not copied into the repo. They
 belong to their publishers and are here as reference only.

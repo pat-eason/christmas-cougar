@@ -204,9 +204,9 @@ def kid_body():
     for s in (-1, 1):
         shirt.limb([(s * 0.075, 0.742, 0), (s * 0.155, 0.7, 0), (s * 0.204, 0.6, 0), (s * 0.234, 0.515, 0),
                     (s * 0.244, 0.478, 0)], [0.07, 0.066, 0.058, 0.065, 0.071])
-        shirt.blob((s * 0.21, 0.6, 0.012), (0.056, 0.05, 0.057))  # elbows
+        shirt.blob((s * 0.21, 0.6, 0.012), (0.065, 0.043, 0.066))  # elbows
         shirt.blob((s * 0.108, 0.735, 0.0), (0.074, 0.06, 0.074))  # shoulders
-        shirt.blob((s * 0.235, 0.515, 0.0), (0.071, 0.018, 0.071), rz=s * 0.3)  # a fold above the cuff
+        shirt.blob((s * 0.235, 0.515, 0.0), (0.081, 0.024, 0.078), rz=s * 0.3)  # a fold above the cuff
 
     def hem(v):
         # The shirt ends in a clean edge, a little lower at the back.
@@ -315,13 +315,13 @@ def kid_shoe(name, mirror):
         v.y = max(v.y, 0.001)
 
     sole = Clay()
-    sole.blob((0.104, 0.022, -0.062), (0.095, 0.03, 0.155))
+    sole.blob((0.104, 0.022, -0.062), (0.098, 0.036, 0.158))
     sole.blob((0.104, 0.028, -0.17), (0.072, 0.032, 0.05))
     a.skin(sole, "white", 0xF6F2E8, voxel=0.007, tris=350, smooth=2, shape=flat_bottom, mirror=mirror)
     white = Clay().blob((0.104, 0.062, -0.176), (0.062, 0.038, 0.04))
     for i, z in enumerate((-0.085, -0.052, -0.02)):
         y = 0.133 + i * 0.011
-        white.limb([(0.072, y - 0.012, z), (0.104, y, z), (0.136, y - 0.012, z)], [0.0085] * 3, sides=8, steps=4)
+        white.limb([(0.072, y - 0.012, z), (0.104, y, z), (0.136, y - 0.012, z)], [0.011] * 3, sides=8, steps=4)
     white.blob((0.104, 0.155, 0.0), (0.038, 0.022, 0.03), rx=-0.4)  # tongue
     a.skin(white, "white", 0xFAF7EF, voxel=0.0055, tris=420, smooth=1, mirror=mirror)
     return a
@@ -733,10 +733,10 @@ def cougar_body():
     for s in (-1, 1):
         c.chain(CAT["scap"], s).chain(CAT["foreleg"], s).chain(CAT["hindleg"], s)
         c.blob((s * 0.105, 0.505, -0.3), (0.112, 0.138, 0.122))  # the meat of the chest
-        c.blob((s * 0.168, 0.545, -0.235), (0.085, 0.115, 0.1), rx=0.3)  # shoulder
+        c.blob((s * 0.168, 0.545, -0.235), (0.099, 0.145, 0.123), rx=0.3)  # shoulder
         c.blob((s * 0.206, 0.235, -0.178), (0.074, 0.105, 0.078), rx=-0.45)  # heavy forearm
         c.blob((s * 0.21, 0.135, -0.24), (0.086, 0.07, 0.088))  # wrist, into a big mitt
-        c.blob((s * 0.128, 0.545, 0.4), (0.108, 0.158, 0.178), rx=-0.35)  # haunch
+        c.blob((s * 0.128, 0.545, 0.4), (0.125, 0.177, 0.189), rx=-0.35)  # haunch
         c.blob((s * 0.172, 0.43, 0.33), (0.078, 0.12, 0.105), rx=-0.55)  # thigh
         c.blob((s * 0.19, 0.2, 0.49), (0.053, 0.066, 0.053))  # hock
         c.blob((s * 0.19, 0.125, 0.44), (0.07, 0.07, 0.07))  # hind foot
@@ -749,9 +749,9 @@ def cougar_body():
     for s in (-1, 1):
         for x, y, z, r in ((0.05, 0.46, -0.37, 0.06), (0.112, 0.52, -0.375, 0.058), (0.035, 0.585, -0.41, 0.058),
                            (0.1, 0.62, -0.385, 0.052)):
-            c.cone((s * x, y + 0.045, z + 0.05), (s * x * 1.3, y - 0.066, z - 0.055), r)  # chest ruff
+            c.cone((s * x, y + 0.045, z + 0.05), (s * x * 1.46, y - 0.085, z - 0.07), r)  # chest ruff
     # The tail ends in a fat brush.
-    c.blob((0, 0.385, 1.335), (0.082, 0.1, 0.088), rx=-0.5)
+    c.blob((0, 0.385, 1.335), (0.097, 0.113, 0.099), rx=-0.5)
     for dx, dy in ((0, 0.05), (0.035, 0.012), (-0.035, 0.018)):
         c.cone((dx * 0.8, 0.41, 1.35), (dx * 1.6, 0.545 + dy, 1.455 - abs(dx) * 0.4), 0.062)
     a = Figure("cougarBody")
@@ -954,6 +954,7 @@ def main():
                               export_normals=True, export_vertex_color="ACTIVE",
                               export_active_vertex_color_when_no_material=True, export_all_vertex_colors=False,
                               export_materials="EXPORT", export_animations=False)
+    bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "characters.blend"), compress=True)
     print(f"FIGURES {len(figures)}  TRIANGLES {total}  " + " ".join(f"{f.name}:{len(f.faces)}" for f in figures))
 

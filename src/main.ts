@@ -364,13 +364,13 @@ function howTo(back: () => void): void {
     `<tr><th>${name}</th><td>${glyph(control, 'keyboard')}</td><td>${glyph(control, 'xbox')}</td><td>${glyph(control, 'playstation')}</td></tr>`;
   menu.show({
     title: 'How to play',
-    html: `<p><b>Kids:</b> find your shoes, find the key, get out. Noise, open doors and lights give you away.
+    html: `<p><b>Kids:</b> find your shoes, find the key, get out. Use a switch, lamp or flashlight to search.
       <b>Cougar:</b> hunt them down before they escape.</p>
       <table class="cc-table"><thead><tr><th></th><th>Keys</th><th>Xbox</th><th>PS5</th></tr></thead><tbody>
       ${row('Move', 'move')}${row('Look', 'look')}${row('Sneak', 'sneak')}${row('Run (kid)', 'run')}
       ${row('Sprint (kid)', 'sprint')}${row('Sprint (cougar)', 'dash')}${row('Search, open, maul', 'interact')}
       ${row('Hide (hold), shoes, lift', 'use')}${row('Hold breath', 'breath')}${row('Choose a trap', 'cycle')}
-      ${row('Set the trap', 'primary')}${row('Pounce', 'pounce')}${row('Sense', 'focus')}${row('Pause', 'pause')}
+      ${row('Flashlight', 'flashlight')}${row('Set the trap', 'primary')}${row('Pounce', 'pounce')}${row('Sense', 'focus')}${row('Pause', 'pause')}
       </tbody></table>`,
     layout: 'panel',
     back,

@@ -1,3 +1,4 @@
+import { flats as styles } from './flat-styles';
 import type { DoorDef, FurnitureDef, MapDef, Point, RoomDef } from '../sim/map';
 import { door, furnish, room } from './helpers';
 
@@ -19,8 +20,8 @@ function flat(floor: number, unit: 'NW' | 'NE' | 'SW' | 'SE'): { rooms: RoomDef[
   const bd = west ? 5 : 6;
 
   const rooms = [
-    room(floor, `living${id}`, `${n} living room`, [livingX, z, 6, 6], 'wood', north ? 'wallpaperRed' : 'wallpaperGreen'),
-    room(floor, `bed${id}`, `${n} bedroom`, [bedX, bz, 5, bd], north ? 'carpetBlue' : 'carpetRed', 'wallpaperBlue'),
+    room(floor, `living${id}`, `${n} living room`, [livingX, z, 6, 6], 'wood', styles[n].walls),
+    room(floor, `bed${id}`, `${n} bedroom`, [bedX, bz, 5, bd], styles[n].carpet, styles[n].walls === 'wallpaperBlue' ? 'plaster' : 'wallpaperBlue'),
     room(floor, `bath${id}`, `${n} bathroom`, [bathX, bz, 3, bd], 'tile', 'bathTile'),
   ];
   const doors = [
@@ -37,7 +38,7 @@ function flat(floor: number, unit: 'NW' | 'NE' | 'SW' | 'SE'): { rooms: RoomDef[
   const fr = (r: number) => (north || r % 2 === 1 ? r : (r + 2) % 4);
   const place: [Parameters<typeof furnish>[1][number][0], number, number, number][] = [
     ['couch', 16.45, 5.4, 3], ['coffeeTable', 15.1, 5.4, 1], ['counter', 12.1, 3.45, 0], ['fridge', 13.55, 3.45, 0],
-    ['table', 15.3, 7.6, 0], ['tv', 11.3, 7.5, 1],
+    ['table', 15.3, 7.6, 0], ['chair', 14.91, 8.47, 2], ['chair', 15.69, 8.47, 2], ['tv', 11.3, 7.5, 1],
     ['bed', 8, 7.2, 1], ['wardrobe', 10.3, 3.45, 0], ['nightstand', 7.2, 3.4, 0], ['chest', 10.45, 7.2, 3],
     ['bathtub', 3.55, 4.1, 1], ['sink', 3.4, 6.2, 1], ['toilet', 4.6, 7.4, 2],
   ];
@@ -55,7 +56,7 @@ function common(floor: number) {
   return {
     rooms: [
       room(floor, `stair${floor}`, 'Stairwell', [3, 8, 8, 6], 'concrete', 'brick'),
-      room(floor, `hall${floor}`, hallName, [[11, 9, 17, 4], [28, 11, 3, 2]], floor === 0 ? 'marble' : 'carpetRed', 'plaster'),
+      room(floor, `hall${floor}`, hallName, [[11, 9, 17, 4], [28, 11, 3, 2]], floor === 0 ? 'marble' : floor === 1 ? 'carpetRed' : 'carpetBlue', 'plaster'),
       room(floor, `elevator${floor}`, 'Elevator', [28, 9, 3, 2], 'checker', 'panel'),
     ],
     doors: [
@@ -101,6 +102,12 @@ export const apartment: MapDef = {
   width: 34,
   depth: 23,
   floorNames: ['Lobby', 'Second floor', 'Third floor', 'Roof'],
+  floorLamps: [
+    [0, 16.5, 3.375], [0, 17.5, 3.375], [0, 23.5, 8.625], [0, 30.625, 18.5],
+    [1, 16.5, 3.375], [1, 6.375, 6.5], [1, 17.375, 3.5], [1, 27.5, 8.625], [1, 15.5, 13.375], [1, 17.5, 13.375], [1, 27.5, 13.375],
+    [2, 16.625, 3.5], [2, 6.375, 6.5], [2, 17.5, 3.375], [2, 23.375, 8.5], [2, 16.5, 13.375], [2, 6.375, 15.5], [2, 22.5, 13.375], [2, 27.625, 13.5],
+    [3, 22.25, 16.5],
+  ],
   roofStyle: 'flat',
   rooms: [
     ...flats.flatMap((f) => f.rooms),

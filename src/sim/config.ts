@@ -17,7 +17,7 @@ export const KID = {
   exhaustedUntil: 30,
   breathMax: 8,
   breathRegen: 2.5,
-  eyeStand: 1.3,
+  eyeStand: 1.12,
   eyeSneak: 0.8,
   /** Seconds of holding the button to get into a hiding place. */
   hideTime: 0.8,

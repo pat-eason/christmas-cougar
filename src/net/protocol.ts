@@ -2,7 +2,7 @@
 import type { CougarLook, KidLook } from '../cosmetics';
 import type { Cougar, GameEvent, InputCommand, Kid, Scent, Trap, World } from '../sim/types';
 
-export const PROTOCOL = 1;
+export const PROTOCOL = 2;
 export const MAX_KIDS = 4;
 export const HEADSTARTS = [60, 30, 10];
 /** Simulation ticks between snapshots: 20 a second. */
@@ -56,6 +56,7 @@ export interface Snapshot {
   cougar: Cougar;
   doors: World['doors'];
   lights: boolean[];
+  lamps: boolean[];
   droppedKey: World['droppedKey'];
   traps: (Trap & { id: number })[];
   scents: Scent[];

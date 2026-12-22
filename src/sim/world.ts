@@ -1,4 +1,5 @@
 /** The authoritative game rules, advanced one fixed tick at a time. */
+import { searchBlock } from './illumination';
 import { COUGAR, DT, FLOOR_H, KID, NOISE, SCENT_LIFE } from './config';
 import { roomAt, type Collider, type DoorSlot, type Furniture, type GameMap } from './map';
 import { applyStairs, moveBody, overlaps, wallsBetween, type SolidTest } from './physics';
@@ -53,7 +54,7 @@ export function createWorld(map: GameMap, opts: WorldOptions): World {
       stamina: KID.staminaMax, regenWait: 0, exhausted: false, sprinting: false,
       breath: KID.breathMax, holding: false, winded: false, breatheT: 0, scentT: 0,
       hideSpot: -1, returnPos: { x: s.x, z: s.z }, hideYaw: 0,
-      shoesFound: false, shoesOn: false, hasKey: false, inventory: blank(), recipe: 0, searched: new Set(),
+      flashlight: false, flashlightOn: false, shoesFound: false, shoesOn: false, hasKey: false, inventory: blank(), recipe: 0, searched: new Set(),
     };
   });
 
@@ -81,7 +82,7 @@ export function createWorld(map: GameMap, opts: WorldOptions): World {
   const cuckooF = map.furniture.find((f) => f.kind === 'cuckoo');
   const world: World = {
     map, time: 0, headstart: opts.headstart, phase: opts.headstart > 0 ? 'headstart' : 'hunt', winner: null,
-    kids, cougar, doors, lights,
+    kids, cougar, doors, lights, lamps: map.lamps.map(() => false),
     initialDoors: doors.map((d) => d.open), initialLights: [...lights],
     loot: new Map(), droppedKey: null, traps: [], scents: [], noises: [], events: [], garage: null,
     elevator: { floor: map.def.elevatorFloors?.[0] ?? 0, target: -1, t: 0 },
@@ -105,6 +106,13 @@ function placeLoot(world: World): void {
   };
   claim({ type: 'key' }, (f) => !spawnRooms.has(f.room));
   for (const kid of world.kids) claim({ type: 'shoes', owner: kid.id }, (f) => !spawnRooms.has(f.room));
+  // A cache in each starting bedroom. Keep duplicate flashlights for other kids.
+  for (const room of spawnRooms) {
+    const spot = spots.find(f => f.room === room && !taken.has(f.id));
+    if (!spot) continue;
+    taken.add(spot.id);
+    loot.set(spot.id, [{ type: 'flashlight' }]);
+  }
   const parts = Object.keys(COMPONENT_NAMES) as Component[];
   const bag = shuffle([...parts, ...parts, ...parts], rng);
   for (const spot of spots) {
@@ -182,6 +190,7 @@ function insideLock(world: World, door: DoorSlot, a: Actor): boolean {
 
 export type Target =
   | { type: 'door'; id: number; label: string; use?: string }
+  | { type: 'lamp'; id: number; label: string; use?: string }
   | { type: 'switch'; id: number; label: string; use?: string }
   | { type: 'furniture'; id: number; label: string; use?: string; hold?: 'interact' | 'use' }
   | { type: 'vault'; id: number; label: string; use?: string }
@@ -224,9 +233,14 @@ export function findTarget(world: World, actor: Kid | Cougar): Target | null {
     consider(px, pz, 1.35, () => doorTarget(world, actor, d));
   }
 
+  const room = roomAt(map, actor.floor, actor.x, actor.z);
+  for (const [id, lamp] of map.lamps.entries()) {
+    if (lamp.room !== room || (lamp.furniture !== undefined && !isCougar)) continue;
+    consider(lamp.x, lamp.z, 1.15, () => ({ type: 'lamp', id, label: world.lamps[id] ? 'Lamp off' : 'Lamp on' }));
+  }
   for (const s of map.switches) {
-    if (s.floor !== actor.floor) continue;
-    consider(s.x, s.z, 1.0, () => ({ type: 'switch', id: s.room, label: world.lights[s.room] ? 'Lights off' : 'Lights on' }));
+    if (s.room !== room) continue;
+    consider(s.x, s.z, 1.0, () => ({ type: 'switch', id: s.room, label: world.lights[s.room] ? 'Overheads off' : 'Overheads on' }));
   }
 
   for (const p of map.furniture) {
@@ -291,10 +305,17 @@ function furnitureTarget(world: World, actor: Kid | Cougar, p: Furniture): Targe
       ? { type: 'furniture', id: p.id, label: 'Wind the cuckoo clock' }
       : null;
   }
+  const lamp = world.map.lamps.findIndex(l => l.furniture === p.id);
+  const lampLabel = world.lamps[lamp] ? 'Lamp off' : 'Lamp on';
   const unsearched = p.spec.search && !actor.searched.has(p.id);
   if (unsearched) {
-    return { type: 'furniture', id: p.id, label: `Search ${p.spec.label}`, use: p.spec.hide ? 'Hold to hide' : undefined, hold: p.spec.hide ? 'use' : undefined };
+    const blocked = searchBlock(world, actor, p);
+    if (blocked && lamp >= 0 && !world.lamps[lamp] && roomAt(world.map, actor.floor, actor.x, actor.z) === p.room) {
+      return { type: 'lamp', id: lamp, label: 'Lamp on' };
+    }
+    return { type: 'furniture', id: p.id, label: blocked ?? `Search ${p.spec.label}`, use: p.spec.hide ? 'Hold to hide' : lamp >= 0 ? lampLabel : undefined, hold: p.spec.hide ? 'use' : undefined };
   }
+  if (lamp >= 0 && roomAt(world.map, actor.floor, actor.x, actor.z) === p.room) return { type: 'lamp', id: lamp, label: lampLabel };
   if (p.spec.hide) {
     return { type: 'furniture', id: p.id, label: `Hold to hide ${where(p)}`, hold: 'interact' };
   }
@@ -372,6 +393,10 @@ function stepKid(world: World, kid: Kid, input: InputCommand): void {
   }
 
   kid.yaw = input.yaw;
+  if (kid.flashlight && input.toggleLight) {
+    kid.flashlightOn = !kid.flashlightOn;
+    emit(world, kid, 'switch', NOISE.switch, kid.id);
+  }
   const moving = Math.hypot(input.moveX, input.moveY) > 0.3;
 
   if (kid.busy) {
@@ -379,7 +404,9 @@ function stepKid(world: World, kid: Kid, input: InputCommand): void {
     recover(kid, 1);
     // Hiding lasts as long as the button is held; anything else, until you walk off.
     const stop = kid.busy.type === 'hide' ? !input.held : moving && kid.busy.type !== 'vault';
-    if (stop) kid.busy = null;
+    const blocked = kid.busy.type === 'search' && searchBlock(world, kid, world.map.furniture[kid.busy.target]);
+    if (blocked && !stop) say(world, kid.id, blocked);
+    if (stop || blocked) kid.busy = null;
     else {
       kid.busy.t += DT;
       if (kid.busy.type === 'search' && Math.floor(kid.busy.t / 0.55) !== Math.floor((kid.busy.t - DT) / 0.55)) {
@@ -485,6 +512,9 @@ function kidInteract(world: World, kid: Kid): void {
     kid.hasKey = true;
     world.droppedKey = null;
     say(world, 'kids', `${kid.name} picked up the key!`);
+  } else if (t.type === 'lamp') {
+    world.lamps[t.id] = !world.lamps[t.id];
+    emit(world, kid, 'switch', NOISE.switch, kid.id);
   } else if (t.type === 'switch') {
     world.lights[t.id] = !world.lights[t.id];
     emit(world, kid, 'switch', NOISE.switch, kid.id);
@@ -498,6 +528,11 @@ function kidInteract(world: World, kid: Kid): void {
       emit(world, kid, 'switch', NOISE.switch, kid.id);
       say(world, kid.id, 'The cuckoo will sing in 6 seconds. Scram!');
     } else if (p.spec.search && !kid.searched.has(p.id)) {
+      const blocked = searchBlock(world, kid, p);
+      if (blocked) {
+        say(world, kid.id, blocked);
+        return;
+      }
       kid.busy = { type: 'search', t: 0, dur: 1.4, target: p.id, label: `Searching the ${p.spec.label}` };
     } else if (p.spec.hide) {
       startHiding(world, kid, p, false);
@@ -520,6 +555,12 @@ function kidUse(world: World, kid: Kid): void {
     say(world, kid.id, state.locked ? 'Latched.' : 'Unlatched.');
   } else if (t?.type === 'furniture' && world.map.furniture[t.id].spec.hide) {
     startHiding(world, kid, world.map.furniture[t.id], true);
+  } else if (t?.type === 'furniture' && t.use) {
+    const lamp = world.map.lamps.findIndex(l => l.furniture === t.id && l.room === roomAt(world.map, kid.floor, kid.x, kid.z));
+    if (lamp >= 0) {
+      world.lamps[lamp] = !world.lamps[lamp];
+      emit(world, kid, 'switch', NOISE.switch, kid.id);
+    }
   } else if (kid.shoesFound && !kid.shoesOn) {
     startShoes(kid);
   }
@@ -586,7 +627,14 @@ function finishKidAction(world: World, kid: Kid): void {
     const keep: Loot[] = [];
     if (!items.length) say(world, kid.id, 'Nothing but lint.');
     for (const item of items) {
-      if (item.type === 'key') {
+      if (item.type === 'flashlight') {
+        if (kid.flashlight) keep.push(item);
+        else {
+          kid.flashlight = true;
+          kid.flashlightOn = true;
+          say(world, kid.id, 'Flashlight found! Aim at furniture up close to search.');
+        }
+      } else if (item.type === 'key') {
         kid.hasKey = true;
         say(world, 'kids', `${kid.name} found the KEY!`);
       } else if (item.type === 'part') {
@@ -790,6 +838,9 @@ function cougarInteract(world: World, c: Cougar): void {
   if (!t) return;
   if (t.type === 'kid') {
     maul(world, world.kids[t.id]);
+  } else if (t.type === 'lamp') {
+    world.lamps[t.id] = !world.lamps[t.id];
+    emit(world, c, 'switch', NOISE.switch, SOURCE_COUGAR);
   } else if (t.type === 'switch') {
     world.lights[t.id] = !world.lights[t.id];
     emit(world, c, 'switch', NOISE.switch, SOURCE_COUGAR);

@@ -93,7 +93,7 @@ export class Batch {
 
   /** Any geometry, transformed by `local` and then by the current origin. Smooth normals are kept. */
   add(geometry: THREE.BufferGeometry, local: THREE.Matrix4, tint: THREE.ColorRepresentation = 0xffffff,
-    key: TextureKey = 'white', taper = 1): this {
+    key: TextureKey = 'white', taper = 1, gltfUV = false): this {
     const b = this.bucket(key);
     const start = b.position.length / 3;
     const size = textureMetres(key);
@@ -118,7 +118,7 @@ export class Batch {
       v.applyMatrix4(full);
       n.applyMatrix3(normalMatrix).normalize();
       // glTF puts v = 0 at the top of an image; canvas textures put it at the bottom.
-      const at: [number, number] | undefined = uv ? [uv.getX(i), 1 - uv.getY(i)] : undefined;
+      const at: [number, number] | undefined = uv ? [uv.getX(i), gltfUV ? 1 - uv.getY(i) : uv.getY(i)] : undefined;
       if (own) mixed.setRGB(own.getX(i) * color.r, own.getY(i) * color.g, own.getZ(i) * color.b);
       this.push(b, v, n, size, own ? mixed : color, at);
     }
@@ -141,8 +141,8 @@ export class Batch {
     for (const piece of pieces) {
       const finish = as ? as(piece.key) : piece.key;
       if (!finish) continue;
-      if (typeof finish === 'string') this.add(piece.geometry, local, 0xffffff, finish);
-      else this.add(piece.geometry, local, finish.tint, finish.key);
+      if (typeof finish === 'string') this.add(piece.geometry, local, 0xffffff, finish, 1, true);
+      else this.add(piece.geometry, local, finish.tint, finish.key, 1, true);
     }
     return this;
   }

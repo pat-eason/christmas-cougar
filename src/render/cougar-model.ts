@@ -200,11 +200,11 @@ export class CougarModel {
         colour.lerp(pale, Math.max(under, bib));
       }
       // A slightly darker saddle down the back, and a dipped tail.
-      colour.multiplyScalar(1 - 0.16 * blend(n.y, 0.6, 0.95) * blend(0.07 - Math.abs(p.x), 0, 0.05));
+      colour.multiplyScalar(1 - 0.29 * blend(n.y, 0.38, 0.92) * blend(0.135 - Math.abs(p.x), 0, 0.09));
       if (chain === 'tail') {
         // Smoky rings that run together into a dark brush.
         const rings = blend(Math.sin(p.z * 34), 0.1, 0.7) * blend(p.z, 0.8, 1.1) * 0.6;
-        colour.lerp(tip, Math.max(rings, blend(p.z, 1.2, 1.3)));
+        colour.lerp(tip, Math.max(rings, blend(p.z, 1.15, 1.27)));
       }
       // Dusky stockings, and faint bars round the legs above them.
       if (chain === 'foreleg' || chain === 'hindleg') {

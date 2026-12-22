@@ -195,7 +195,7 @@ export function kidFace(x: KidExpression, c: KidColours): THREE.CanvasTexture {
     for (const side of [-1, 1]) {
       // Rosy cheeks, airbrushed.
       const flush = g.createRadialGradient(side * 0.122, 0.99, 0, side * 0.122, 0.99, 0.042);
-      flush.addColorStop(0, x.mouth === 'pucker' ? 'rgba(240,80,90,0.6)' : 'rgba(240,96,100,0.36)');
+      flush.addColorStop(0, x.mouth === 'pucker' ? 'rgba(240,80,90,0.6)' : 'rgba(240,96,100,0.48)');
       flush.addColorStop(1, 'rgba(240,96,100,0)');
       g.fillStyle = flush;
       g.fillRect(side * 0.122 - 0.05, 0.94, 0.1, 0.1);

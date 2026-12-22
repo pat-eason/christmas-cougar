@@ -2,14 +2,16 @@
  * The building's lighting as a texture: four texels per metre, one band per
  * floor. Each texel is lit by its own room plus spill through open doorways.
  */
+import { lampReach } from '../sim/illumination';
 import * as THREE from 'three';
-import type { GameMap } from '../sim/map';
+import type { GameMap, Lamp } from '../sim/map';
 import type { World } from '../sim/types';
 
 const RES = 4;
 
 type RGB = [number, number, number];
-const DARK: RGB = [0.23, 0.27, 0.47];
+const FILL: RGB = [0.125, 0.125, 0.185];
+const DARK: RGB = [0.105, 0.145, 0.285];
 const MOON: RGB = [0.34, 0.42, 0.68];
 const WARM: RGB = [1.0, 0.84, 0.58];
 
@@ -19,6 +21,10 @@ interface Spill {
   /** Door id, or -1 for a permanent hole in the wall. */
   door: number;
   other: number;
+  nx: number;
+  nz: number;
+  width: number;
+  slope: number;
 }
 
 interface Glow {
@@ -28,35 +34,13 @@ interface Glow {
   color: RGB;
 }
 
-export interface Lamp {
-  room: number;
-  floor: number;
-  x: number;
-  z: number;
-}
-
-export function roomLamps(map: GameMap): Lamp[] {
-  const lamps: Lamp[] = [];
-  map.rooms.forEach((room, ri) => {
-    if (room.outdoor || room.noLamp) return;
-    for (const [x, z, w, d] of room.rects) {
-      if (w < 3 && d < 3) continue;
-      const nx = Math.ceil(w / 7);
-      const nz = Math.ceil(d / 7);
-      for (let i = 0; i < nx; i++) {
-        for (let j = 0; j < nz; j++) lamps.push({ room: ri, floor: room.floor, x: x + (w * (i + 0.5)) / nx, z: z + (d * (j + 0.5)) / nz });
-      }
-    }
-  });
-  return lamps;
-}
-
 export class LightGrid {
   readonly texture: THREE.DataTexture;
   private readonly data: Uint8Array;
   private readonly w: number;
   private readonly d: number;
   private readonly lamps: Lamp[][];
+  private readonly localLamps: number[][];
   private readonly spills: Spill[][];
   private readonly windows: { x: number; z: number }[][];
   private readonly glows: Glow[][];
@@ -72,16 +56,37 @@ export class LightGrid {
     this.texture.magFilter = this.texture.minFilter = THREE.LinearFilter;
 
     this.lamps = map.rooms.map(() => []);
-    for (const lamp of roomLamps(map)) this.lamps[lamp.room].push(lamp);
+    for (const lamp of map.overheads) this.lamps[lamp.room].push(lamp);
 
+    this.localLamps = map.rooms.map(() => []);
+    map.lamps.forEach((lamp, i) => this.localLamps[lamp.room].push(i));
     this.spills = map.rooms.map(() => []);
-    const link = (a: number, b: number, x: number, z: number, door: number) => {
-      if (a >= 0) this.spills[a].push({ x, z, door, other: b });
-      if (b >= 0) this.spills[b].push({ x, z, door, other: a });
-    };
     for (const d of map.doors) {
       if (d.kind === 'crawl' || d.kind === 'vault') continue;
-      link(d.rooms[0], d.rooms[1], d.cx, d.cz, d.kind === 'open' ? -1 : d.id);
+      d.rooms.forEach((room, side) => {
+        const other = d.rooms[1 - side];
+        if (room < 0 || other < 0 || map.rooms[room].outdoor) return;
+        // Project away from the nearest fitting through the opening. Keep
+        // grazing angles shallow to account for bounce inside the lit room.
+        const sign = side ? 1 : -1;
+        const nx = d.axis === 'v' ? sign : 0;
+        const nz = d.axis === 'h' ? sign : 0;
+        let nearest = Infinity;
+        let slope = 0;
+        for (const lamp of this.lamps[other]) {
+          const dx = d.cx - lamp.x;
+          const dz = d.cz - lamp.z;
+          const distance = Math.hypot(dx, dz);
+          if (distance >= nearest) continue;
+          nearest = distance;
+          const angle = (dx * nz - dz * nx) / Math.max(1, dx * nx + dz * nz);
+          slope = THREE.MathUtils.clamp(angle, -0.55, 0.55);
+        }
+        this.spills[room].push({
+          x: d.cx, z: d.cz, door: d.kind === 'open' ? -1 : d.id,
+          other, nx, nz, width: d.width, slope,
+        });
+      });
     }
 
     this.windows = map.rooms.map(() => []);
@@ -120,8 +125,8 @@ export class LightGrid {
           }
         }
       };
-      for (const s of walls) darken(s.x, s.z, s.x + (s.axis === 'h' ? 1 : 0), s.z + (s.axis === 'v' ? 1 : 0), 0.65, 0.36);
-      for (const f of solid) darken(f.x - f.hw * 0.85, f.z - f.hd * 0.85, f.x + f.hw * 0.85, f.z + f.hd * 0.85, 0.45, 0.45);
+      for (const s of walls) darken(s.x, s.z, s.x + (s.axis === 'h' ? 1 : 0), s.z + (s.axis === 'v' ? 1 : 0), 0.76, 0.43);
+      for (const f of solid) darken(f.x - f.hw * 0.85, f.z - f.hd * 0.85, f.x + f.hw * 0.85, f.z + f.hd * 0.85, 0.49, 0.55);
       for (let k = 0; k < w * d; k++) out[floor * w * d + k] = Math.round(shade[k] * 255);
     }
     return out;
@@ -134,7 +139,8 @@ export class LightGrid {
     for (let floor = 0; floor < map.floors; floor++) {
       let stamp = '';
       map.rooms.forEach((r, i) => r.floor === floor && (stamp += world.lights[i] ? '1' : '0'));
-      for (const d of map.doors) if (d.floor === floor) stamp += Math.round(world.doors[d.id].swing * 6);
+      map.lamps.forEach((l, i) => l.floor === floor && (stamp += world.lamps[i] ? '1' : '0'));
+      for (const d of map.doors) if (d.floor === floor) stamp += Math.round(world.doors[d.id].swing * 8);
       if (stamp === this.stamps[floor]) continue;
       this.stamps[floor] = stamp;
       this.paint(world, floor);
@@ -161,24 +167,51 @@ export class LightGrid {
           g += c[1] * k;
           b += c[2] * k;
         };
+        if (room) {
+          for (const i of this.localLamps[ri]) {
+            if (!world.lamps[i]) continue;
+            const lamp = map.lamps[i];
+            const reach = 1 - Math.hypot(x - lamp.x, z - lamp.z) / (lampReach[lamp.model] + 0.5);
+            if (reach > 0) add(WARM, 0.32 * reach);
+          }
+        }
         if (room && !room.outdoor) {
           if (world.lights[ri]) {
             // Only the bounce; the lamps themselves are lit in lighting.ts.
             let near = 0;
             for (const l of this.lamps[ri]) near = Math.max(near, 1 - Math.hypot(x - l.x, z - l.z) / 6.5);
-            add(WARM, 0.035 + 0.065 * near);
+            // A switched room recovers its neutral fill plus warm reflected light.
+            add(FILL, 1);
+            add(WARM, 0.11 + 0.15 * near);
           }
           for (const s of this.spills[ri]) {
-            const open = s.door < 0 ? 1 : world.doors[s.door].swing;
+            const open = s.door < 0 ? 1 : Math.round(world.doors[s.door].swing * 8) / 8;
             if (open <= 0) continue;
-            const reach = 1 - Math.hypot(x - s.x, z - s.z) / 3.8;
-            if (reach <= 0) continue;
-            if (s.other >= 0 && world.lights[s.other]) add(WARM, 0.62 * open * reach);
-            else if (s.other >= 0 && map.rooms[s.other].outdoor) add(MOON, 0.6 * open * reach);
+            const moon = map.rooms[s.other].outdoor;
+            let strength = moon ? 0.65 : world.lights[s.other] ? 0.56 : 0;
+            if (!strength) {
+              for (const i of this.localLamps[s.other]) {
+                if (!world.lamps[i]) continue;
+                const lamp = map.lamps[i];
+                const reach = 1 - Math.hypot(s.x - lamp.x, s.z - lamp.z) / lampReach[lamp.model];
+                strength = Math.max(strength, 0.32 * reach);
+              }
+            }
+            if (!strength) continue;
+            const dx = x - s.x;
+            const dz = z - s.z;
+            const depth = dx * s.nx + dz * s.nz;
+            if (depth < 0 || depth >= 5) continue;
+            const across = Math.abs(dx * s.nz - dz * s.nx - depth * s.slope);
+            const edge = s.width * open * 0.5 + depth * 0.18;
+            const penumbra = 0.16 + depth * 0.14;
+            const beam = 1 - THREE.MathUtils.smoothstep(across, edge - penumbra, edge + penumbra);
+            const fade = 1 - THREE.MathUtils.smoothstep(depth, 0, 5);
+            add(moon ? MOON : WARM, open * beam * fade * strength);
           }
           for (const win of this.windows[ri]) {
             const reach = 1 - Math.hypot(x - win.x, z - win.z) / 2.6;
-            if (reach > 0) add(MOON, 0.12 * reach);
+            if (reach > 0) add(MOON, 0.21 * reach);
           }
           for (const glow of this.glows[ri]) {
             const reach = 1 - Math.hypot(x - glow.x, z - glow.z) / glow.radius;

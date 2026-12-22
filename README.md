@@ -111,6 +111,12 @@ Faster movement is louder, and an empty stamina bar leaves you panting. Hide in
 and under things, hold your breath, close doors, switch off lights, squeeze
 through gaps, and set traps made from what you find.
 
+Search with the overheads on, switch on a nearby floor or table lamp, or
+find a flashlight in a starting bedroom. Face the furniture and stay within
+95 cm under overheads, 80 cm under a lamp or 70 cm with a flashlight.
+A light going out interrupts the search unless another source covers it.
+You can still hide in the dark.
+
 **Cougar** (third person): sees in the dark. Stand still and focus to sense
 kids. Loud noises show on the edge of the screen. Sneak, sprint, pounce, use the
 vents, and maul. A mauling takes a while, which is the others' chance to run.
@@ -121,7 +127,8 @@ vents, and maul. A mauling takes a while, which is the others' chance to run.
 | Sneak (toggle) | C | B / Circle |
 | Run (kid) | Shift | Push the stick all the way |
 | Sprint | Space (kid), Shift (cougar) | LB / L1, or click the left stick |
-| Search, open, maul | E | A / Cross |
+| Toggle flashlight after pickup | T | D-pad down |
+| Switch overheads or lamps, search, open, maul | E | A / Cross |
 | Hide (hold), put shoes on, use lift | F | X / Square |
 | Hold breath (kid) | V or right click | RT or LT / R2 or L2 |
 | Choose a trap (kid) | Q, R | Y / Triangle, or D-pad left and right |

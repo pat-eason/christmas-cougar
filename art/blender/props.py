@@ -66,6 +66,8 @@ def drawers(a, x, y, z, w, h, rows, cols, tint, pulls="knob"):
         for c in range(cols):
             px = x - w / 2 + cw * (c + 0.5)
             py = y + ch * r
+            # Dark reveal around each drawer, visible even in flat room light.
+            a.box(px, py + 0.004, z + 0.003, cw - 0.018, ch - 0.01, 0.012, shade(tint, 0.48), r=0)
             a.box(px, py + 0.015, z, cw - 0.04, ch - 0.035, 0.035, shade(tint, 1.1), r=0.012)
             if pulls == "knob":
                 if cw > 0.5:
@@ -119,7 +121,7 @@ def shelf_books(a, x0, x1, y, z, depth, height, rng):
             x += rng.uniform(0.08, 0.16)
             continue
         h = height * rng.uniform(0.66, 0.98)
-        lean = 0.22 if rng.random() < 0.07 else 0.0
+        lean = 0.2 if rng.random() < 0.14 else 0.0
         tint = rng.choice(colors)
         a.box(x + w / 2, y, z, w * 0.92, h, depth * rng.uniform(0.8, 1.0), tint, "leather", r=0.006, rz=lean)
         a.box(x + w / 2, y + h * 0.72, z + depth * 0.46, w * 0.7, 0.018, 0.02, BRASS, "metal", r=0.0, rz=lean)
@@ -129,7 +131,7 @@ def shelf_books(a, x0, x1, y, z, depth, height, rng):
 # -- bedroom ---------------------------------------------------------------
 
 @asset()
-def bed(a):
+def bed(a, wide=False):
     for sx in (-1, 1):
         for sz in (-1, 1):
             a.lathe(sx * 0.55, 0, sz * 1.0, [(0, 0), (0.05, 0), (0.07, 0.05), (0.05, 0.1), (0.06, 0.34), (0, 0.34)],
@@ -137,7 +139,6 @@ def bed(a):
     a.box(0, 0.32, 0, 1.2, 0.14, 2.1, WOOD)
     a.puff(0, 0.42, 0.02, 1.16, 0.2, 2.02, WHITE, round=0.3)
     a.puff(0, 0.5, 0.05, 1.12, 0.11, 1.9, CREAM, round=0.3, cuts=5)  # the sheet
-    a.puff(0.04, 0.6, -0.75, 0.74, 0.2, 0.36, WHITE, round=0.62, ry=0.06)
     # Curved headboard and low footboard with ball finials.
     a.box(0, 0.36, -1.02, 1.14, 0.62, 0.08, WOOD)
     a.tube([(-0.58, 0.96, -1.02), (-0.3, 1.1, -1.02), (0, 1.16, -1.02), (0.3, 1.1, -1.02), (0.58, 0.96, -1.02)],
@@ -148,6 +149,83 @@ def bed(a):
         a.cyl(x, 0.02, z, 0.05, h, DARK, "oak", 10)
         a.ball(x, h + 0.075, z, 0.065, 0.065, 0.065, DARK, "oak", 10)
 
+    if wide:
+        # Widen the boards and mattress but keep the turned posts round.
+        for v in a.verts:
+            v.x += max(-0.6, min(0.6, v.x * 1.25))
+    for x in ([-0.6, 0.6] if wide else [0.04]):
+        a.puff(x, 0.6, -0.75, 0.79, 0.235, 0.395, WHITE, round=0.68, ry=0.14 if x > 0 else -0.09)
+
+
+@asset()
+def doubleBed(a):
+    bed(a, wide=True)
+
+
+@asset()
+def bench(a):
+    turned_legs(a, 1.38, 0.48, 0.37, inset=0.085)
+    a.box(0, 0.33, 0, 1.4, 0.09, 0.5, WOOD)
+    a.puff(0, 0.4, 0, 1.38, 0.11, 0.49, GREEN, "knit", round=0.5)
+    for x in (-0.56, -0.28, 0, 0.28, 0.56):
+        knob(a, x, 0.37, 0.25, 0.016)
+
+
+@asset()
+def sideboard(a):
+    turned_legs(a, 2.1, 0.6, 0.18)
+    carcass(a, 2.1, 0.6, 0.94, DARK, WOOD, foot=0.16)
+    drawers(a, 0, 0.18, 0.28, 2, 0.48, 1, 4, WOOD)
+    drawers(a, 0, 0.66, 0.28, 2, 0.21, 1, 3, WOOD, BRASS)
+    for x in (-0.82, 0.82):
+        candle(a, x, 0.94, 0, 0.24, RED)
+    for x in (-0.4, 0, 0.4):
+        for k in range(4):
+            a.cyl(x, 0.94 + k * 0.023, 0, 0.135, 0.024, WHITE, "gloss", 12, top=0.16)
+
+
+@asset()
+def workLight(a):
+    # A tripod floodlight with a protective wire cage.
+    for k in range(3):
+        t = math.tau * k / 3
+        a.tube([(0, 0.57, 0), (0.32 * math.sin(t), 0.02, 0.32 * math.cos(t))], 0.025, IRON, steps=1)
+    a.cyl(0, 0.32, 0, 0.034, 1.04, BRASS, "metal")
+    a.box(0, 1.29, 0, 0.45, 0.34, 0.19, 0xE58A1C, "metal", r=0.036)
+    for sign in (-1, 1):
+        a.box(0, 1.33, sign * 0.1, 0.37, 0.25, 0.015, 0xFFE59F, "glow", lit=False)
+        for j in range(-2, 3):
+            a.box(j * 0.07, 1.32, sign * 0.119, 0.014, 0.27, 0.016, IRON, "metal")
+    a.tube([(-0.15, 1.62, 0), (-0.14, 1.71, 0), (0.14, 1.71, 0), (0.15, 1.62, 0)], 0.019, IRON)
+
+
+@asset()
+def musicStand(a):
+    a.cyl(0, 0, 0, 0.19, 0.045, IRON, "metal")
+    a.cyl(0, 0.045, 0, 0.019, 0.99, BRASS, "metal")
+    a.box(0, 0.97, 0, 0.55, 0.38, 0.04, DARK, rx=-0.26)
+    a.box(0, 0.95, 0.075, 0.57, 0.045, 0.13, WOOD)
+    for x in (-0.12, 0.12):
+        a.box(x, 0.995, 0.03, 0.23, 0.32, 0.009, CREAM, "cardboard", rx=-0.26)
+        for j in range(8):
+            a.box(x, 1.035 + j * 0.032, 0.07 - j * 0.0085, 0.18, 0.008, 0.006, IRON, r=0)
+
+
+@asset()
+def playMat(a):
+    a.box(0, 0, 0, 3.6, 0.01, 2.8, DARK, "knit", r=0)
+    for i in range(5):
+        for j in range(4):
+            tint = (RED, 0xE6B740, BLUE, GREEN)[(i + j * 3) % 4]
+            a.box((i - 2) * 0.72, 0.01, (j - 1.5) * 0.7, 0.71, 0.02, 0.69, tint, "knit", r=0.008)
+
+
+@asset()
+def manorRug(a):
+    a.box(0, 0, 0, 5.4, 0.01, 3.8, 0x1C2A4A, "knit", r=0)
+    a.flat(0, 0.014, 0, 5.3, 3.7, "rugBlue")
+
+
 
 @asset()
 def bedQuilt(a):
@@ -155,7 +233,7 @@ def bedQuilt(a):
     # Quilt: a plump top that spills over both sides, with a turned-down sheet.
     a.puff(0, 0.52, 0.27, 1.24, 0.17, 1.5, RED, "knit", round=0.35, cuts=6)
     for s in (-1, 1):
-        a.puff(s * 0.59, 0.34, 0.28, 0.09, 0.27, 1.46, shade(RED, 0.85), "knit", round=0.3, cuts=4)
+        a.puff(s * 0.59, 0.34, 0.28, 0.09, 0.27, 1.46, shade(RED, 0.85), "knit", round=0.3, cuts=4, rx=s * 0.045)
     a.puff(0, 0.585, -0.43, 1.22, 0.1, 0.2, CREAM, round=0.45, cuts=4)
     for z, tint in ((0.0, CREAM), (0.55, GREEN), (0.68, CREAM)):
         a.box(0, 0.655, z, 1.04, 0.022, 0.075, tint, "knit", r=0.008)
@@ -224,8 +302,11 @@ def sofa(a, w, tint, seats):
     sw = inner / seats
     for i in range(seats):
         x = -inner / 2 + sw * (i + 0.5)
-        a.puff(x, 0.32, 0.12, sw + 0.01, 0.2, 0.64, tint, round=0.36)
-        a.puff(x, 0.47, -0.15, sw - 0.02, 0.42, 0.22, tint, round=0.48, rx=-0.16)
+        sag = 0.035 if seats == 3 and i == 1 else 0
+        a.puff(x, 0.32, 0.12, sw + 0.01, 0.215 - sag, 0.64, tint, round=0.48, rx=0.045)
+        a.tube([(x - sw * 0.44, 0.41, 0.42), (x, 0.395 - sag, 0.442), (x + sw * 0.44, 0.41, 0.42)],
+               0.009, shade(tint, 1.35), "fabric", sides=5, steps=3)
+        a.puff(x, 0.47, -0.15, sw - 0.02, 0.46 - sag, 0.255, tint, round=0.53, rx=-0.19, rz=0.045 * (i - (seats - 1) / 2))
     for s in (-1, 1):
         x = s * (w / 2 - 0.12)
         a.box(x, 0.14, 0.01, 0.2, 0.42, 0.84, dark, "fabric", r=0.06)
@@ -291,12 +372,24 @@ def chair(a):
 
 
 @asset()
-def desk(a):
+def desk(a, sewing=False):
     turned_legs(a, 1.36, 0.66, 0.74, t=0.05, inset=0.07)
     a.box(0, 0.73, 0, 1.4, 0.06, 0.7, WOOD, r=0.022)
     a.box(0.44, 0.24, -0.01, 0.42, 0.5, 0.62, 0x8A4F2C)
     drawers(a, 0.44, 0.25, 0.305, 0.4, 0.46, 3, 1, 0x8A4F2C)
     a.box(-0.24, 0.793, 0.08, 0.48, 0.006, 0.32, GREEN, "leather", r=0.0)
+    if sewing:
+        # Flywheel, needle, spool, and an unfinished patchwork quilt.
+        a.box(-0.18, 0.8, 0, 0.64, 0.065, 0.31, BLACK, "metal")
+        a.box(0.02, 0.86, 0, 0.16, 0.33, 0.18, IRON, "gloss")
+        a.box(-0.17, 1.105, 0, 0.54, 0.14, 0.18, IRON, "gloss", r=0.05)
+        a.box(-0.39, 0.985, 0, 0.11, 0.18, 0.15, BLACK, "metal")
+        a.cyl(-0.39, 0.866, 0, 0.009, 0.13, STEEL, "metal")
+        a.cyl(0.115, 1.155, 0, 0.11, 0.05, BRASS, "metal", rx=0, rz=math.pi / 2)
+        a.cyl(-0.15, 1.245, 0, 0.034, 0.085, RED, "knit")
+        for i, color in enumerate((RED, CREAM, GREEN)):
+            a.puff(0.42, 0.79 + i * 0.067, -0.04, 0.38, 0.08, 0.43, color, "knit", ry=0.04 * i)
+        return
     # A beige computer with a chunky monitor.
     a.box(-0.24, 0.79, -0.16, 0.46, 0.36, 0.34, 0xD9D2BE, "gloss", r=0.05)
     a.box(-0.24, 0.83, 0.008, 0.38, 0.28, 0.012, BLACK, "gloss")
@@ -310,6 +403,11 @@ def desk(a):
 
 
 @asset()
+def sewingDesk(a):
+    desk(a, sewing=True)
+
+
+@asset()
 def tv(a):
     carcass(a, 1.5, 0.45, 0.52, DARK, foot=0.07)
     drawers(a, 0, 0.09, 0.205, 1.42, 0.37, 1, 3, DARK)
@@ -319,7 +417,7 @@ def tv(a):
     a.box(-0.07, 0.585, 0.09, 0.8, 0.55, 0.012, BLACK, "gloss", r=0.02)
     a.panel(-0.07, 0.86, 0.1, 0.72, 0.48, "screen")
     for i, y in enumerate((1.04, 0.95)):
-        a.cyl(0.42, y, 0.09, 0.028, 0.03, STEEL, "metal", 10, rx=math.pi / 2)
+        a.cyl(0.42, y, 0.09, 0.039, 0.047, STEEL, "metal", 10, rx=math.pi / 2)
     for i in range(5):
         a.box(0.42, 0.64 + i * 0.034, 0.093, 0.09, 0.012, 0.008, BLACK, "gloss", r=0.0)
     for s in (-1, 1):
@@ -344,21 +442,21 @@ def tree(a):
         for k in range(11):
             ang = k / 11 * math.tau + i * 0.57
             x, z = math.cos(ang) * radius * 0.9, math.sin(ang) * radius * 0.9
-            a.tube([(x * 0.55, y + height * 0.34, z * 0.55), (x, y + 0.08, z), (x * 1.13, y + 0.01, z * 1.13)],
+            a.tube([(x * 0.55, y + height * 0.34, z * 0.55), (x, y + 0.08, z), (x * (1.15 + 0.12 * math.sin(ang * 4)), y - 0.055 * (k % 3), z * (1.15 + 0.12 * math.sin(ang * 4)))],
                    0.055, shade(green, 1.12), "needles", sides=5, steps=3, end_radius=0.008)
     for i in range(34):
         t = i / 34
         y = 0.45 + t * 1.75
         r = 0.6 * (1 - t) + 0.09
         ang = i * 2.399
-        bauble(a, math.cos(ang) * r, y, math.sin(ang) * r, rng.uniform(0.038, 0.058),
+        bauble(a, math.cos(ang) * r, y, math.sin(ang) * r, 0.087 if i % 6 == 0 else rng.uniform(0.04, 0.06),
                (RED, BRASS, 0x3D7BD0, 0xD9D9E4, 0x9B4FB0)[i % 5])
     garland = []
     for i in range(40):
         t = i / 39
         ang = t * math.tau * 3.2
         r = 0.62 * (1 - t) + 0.08
-        garland.append((math.cos(ang) * r, 0.52 + t * 1.6 + math.sin(ang * 5) * 0.025, math.sin(ang) * r))
+        garland.append((math.cos(ang) * r, 0.52 + t * 1.6 + math.sin(ang * 4) * 0.059, math.sin(ang) * r))
     a.tube(garland, 0.017, BRASS, "metal", sides=5, steps=3)
     # Star on top.
     for k in range(5):
@@ -381,6 +479,8 @@ def fireplace(a):
     a.box(0, 0.08, -0.24, 1.0, 0.8, 0.04, 0x1A0E0A, "concrete", r=0.0)
     a.box(0, 1.1, 0.01, 2.14, 0.1, 0.56, DARK, r=0.03)
     a.box(0, 1.06, 0.01, 2.02, 0.05, 0.48, WOOD, r=0.015)
+    for x in (-0.395, 0, 0.395):
+        a.box(x, 0.025, 0.32, 0.385, 0.084, 0.18, 0x796058, "concrete", r=0.015)
     # Chimney breast above.
     a.box(0, 1.2, -0.14, 1.2, 1.7, 0.25, 0xFFFFFF, "brick", r=0.02)
     a.box(0, 2.84, -0.14, 1.3, 0.08, 0.29, CREAM, "gloss", r=0.015)
@@ -407,6 +507,10 @@ def stocking(a):
 
 @asset()
 def presents(a):
+    # A trailing ribbon and the envelope that slipped off the green box.
+    a.box(-0.19, 0.006, 0.255, 0.23, 0.009, 0.14, CREAM, "cardboard", r=0, ry=-0.28)
+    a.tube([(-0.14, 0.018, 0.14), (-0.08, 0.055, 0.22), (0.015, 0.021, 0.31),
+            (0.09, 0.065, 0.32), (0.18, 0.018, 0.285)], 0.013, BRASS, "metal", sides=5, steps=4)
     gift(a, -0.21, 0, -0.06, 0.45, 0.34, 0.42, 0x2F7A4C, BRASS, 0.1)
     gift(a, 0.24, 0, 0.1, 0.33, 0.24, 0.34, RED, WHITE, -0.25)
     gift(a, -0.18, 0.34, -0.06, 0.26, 0.2, 0.26, BLUE, WHITE, 0.4)
@@ -948,6 +1052,16 @@ def paintingPortrait(a):
 
 
 @asset(ground=False)
+def paintingDuchess(a):
+    frame(a, 0, 1.77, 0.68, 0.79, "paintingDuchess", DARK, 0.055)
+
+
+@asset(ground=False)
+def paintingHound(a):
+    frame(a, 0, 1.72, 0.68, 0.62, "paintingHound", WOOD, 0.07)
+
+
+@asset(ground=False)
 def paintingStill(a):
     frame(a, 0, 1.7, 0.66, 0.54, "paintingStill", DARK, 0.06)
 
@@ -1044,7 +1158,6 @@ def windowDressing(a):
         a.drape(s * 0.46, 0.72, 0.08, 0.3, 1.48, 0.03, 3, 0xA0344A, gather=0.45, cols=12)
         a.box(s * 0.46, 1.23, 0.105, 0.2, 0.05, 0.05, BRASS, "knit")
     a.drape(0, 2.02, 0.09, 1.18, 0.22, 0.018, 8, 0x86283C, cols=24)
-    a.box(0, 0.94, 0.05, 0.94, 0.06, 0.11, WHITE, "gloss", r=0.015)
 
 
 @asset(ground=False)

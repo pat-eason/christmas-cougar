@@ -68,6 +68,7 @@ export interface Point {
 }
 
 export interface MapDef {
+  floorLamps?: [floor: number, x: number, z: number][];
   id: string;
   name: string;
   blurb: string;
@@ -140,6 +141,35 @@ export interface Collider {
   door?: number;
 }
 
+export interface Lamp {
+  room: number;
+  floor: number;
+  x: number;
+  z: number;
+}
+
+function roomLamps(map: MapDef): Lamp[] {
+  const lamps: Lamp[] = [];
+  map.rooms.forEach((room, ri) => {
+    if (room.outdoor || room.noLamp) return;
+    // The two flights cut through the foyer ceiling. Hang the rear fitting
+    // over the strip of intact ceiling between them.
+    if (map.id === 'mansion' && room.id === 'foyer') {
+      for (const [x, z] of [[20, 15], [18, 21], [22, 21]]) lamps.push({ room: ri, floor: room.floor, x, z });
+      return;
+    }
+    for (const [x, z, w, d] of room.rects) {
+      if (w < 3 && d < 3) continue;
+      const nx = Math.ceil(w / 7);
+      const nz = Math.ceil(d / 7);
+      for (let i = 0; i < nx; i++) {
+        for (let j = 0; j < nz; j++) lamps.push({ room: ri, floor: room.floor, x: x + (w * (i + 0.5)) / nx, z: z + (d * (j + 0.5)) / nz });
+      }
+    }
+  });
+  return lamps;
+}
+
 export interface LightSwitch {
   room: number;
   floor: number;
@@ -153,6 +183,8 @@ export interface LightSwitch {
 const BUCKET = 2;
 
 export interface GameMap {
+  overheads: Lamp[];
+  lamps: (Lamp & { model: 'floorLamp' | 'tableLamp'; height: number; furniture?: number })[];
   def: MapDef;
   width: number;
   depth: number;
@@ -263,7 +295,8 @@ export function buildMap(def: MapDef): GameMap {
       kind = door.kind;
     }
     const exterior = !ra || !rb || !!ra.outdoor !== !!rb.outdoor;
-    const window = kind === 'wall' && exterior && floor > (def.id === 'house' ? 0 : -1) && (x * 7 + z * 5 + floor) % 4 === 1;
+    const glasshouse = def.id === 'mansion' && floor === 0 && axis === 'h' && z === 4 && x >= 13 && x < 20;
+    const window = kind === 'wall' && exterior && floor > (def.id === 'house' ? 0 : -1) && (glasshouse || (x * 7 + z * 5 + floor) % 4 === 1);
     walls.push({ floor, x, z, axis, kind, a, b, window });
   };
 
@@ -373,8 +406,18 @@ export function buildMap(def: MapDef): GameMap {
     }
   });
 
+  const lamps: GameMap['lamps'] = (def.floorLamps ?? []).map(([floor, x, z]) => ({
+    model: 'floorLamp', floor, x, z, height: 0, room: at(floor, Math.floor(x), Math.floor(z)),
+  }));
+  for (const f of furniture) {
+    if (f.kind !== 'nightstand' && f.kind !== 'dresser') continue;
+    const [dx, dz, height] = f.kind === 'nightstand' ? [-0.05, -0.06, 0.61] : [-0.34, 0, 0.99];
+    const a = f.rot * Math.PI / 2;
+    lamps.push({ model: 'tableLamp', floor: f.floor, room: f.room, height, furniture: f.id,
+      x: f.x + dx * Math.cos(a) + dz * Math.sin(a), z: f.z - dx * Math.sin(a) + dz * Math.cos(a) });
+  }
   return {
-    def, width, depth, floors, rooms: def.rooms, cells, walls, doors, stairs: def.stairs,
+    lamps, overheads: roomLamps(def), def, width, depth, floors, rooms: def.rooms, cells, walls, doors, stairs: def.stairs,
     furniture, switches, colliders, buckets, bucketCols,
   };
 }

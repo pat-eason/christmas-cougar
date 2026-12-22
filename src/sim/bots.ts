@@ -2,6 +2,7 @@
  * Practice opponents. Bots only produce InputCommands, exactly as a player or
  * a remote client would, so the rules cannot tell them apart.
  */
+import { distanceTo, lampReach, roomLight, searchBlock } from './illumination';
 import { COUGAR, DT } from './config';
 import { doorAabb, type DoorSlot, type Furniture, type GameMap } from './map';
 import { Nav, pointGoal, type NavGoal, type NavPoint } from './nav';
@@ -249,6 +250,7 @@ export class CougarBot {
     const c = world.cougar;
     // A door or light that has changed since lights-out gives a kid away.
     const disturbed = new Set<number>();
+    world.lamps.forEach((on, i) => on && disturbed.add(this.map.lamps[i].room));
     world.lights.forEach((on, i) => on !== world.initialLights[i] && disturbed.add(i));
     world.doors.forEach((d, i) => d.open !== world.initialDoors[i] && this.map.doors[i].rooms.forEach((r) => r >= 0 && disturbed.add(r)));
     const pool = this.map.furniture.filter((p) => p.spec.hide || p.spec.search);
@@ -263,6 +265,7 @@ export class CougarBot {
 
 export class KidBot {
   private readonly walker: Walker;
+  private light: { x: number; z: number; type: 'switch' | 'lamp'; id: number } | null = null;
   private mode: 'idle' | 'loot' | 'escape' | 'toHide' | 'hidden' = 'idle';
   private spot = -1;
   private hideT = 0;
@@ -278,6 +281,7 @@ export class KidBot {
   update(world: World): InputCommand {
     const kid = world.kids[this.id];
     const input = emptyInput(this.input.yaw);
+    if (kid.busy?.type === 'search') input.pitch = this.input.pitch;
     this.input = input;
     if (world.phase === 'over' || kid.status === 'mauled' || kid.status === 'escaped') return input;
     const c = world.cougar;
@@ -348,10 +352,30 @@ export class KidBot {
       }
       if (this.mode === 'loot' && !kid.busy) {
         const p = this.map.furniture[this.spot];
-        const t = findTarget(world, kid);
+        if (this.light) {
+          const goal = this.light;
+          if (roomLight(world, p) || kid.flashlight) {
+            this.light = null;
+            if (!this.walker.go(kid, furnitureGoal(p, 0.55))) this.mode = 'idle';
+          } else {
+            const yaw = yawTo(goal.x - kid.x, goal.z - kid.z);
+            const target = findTarget(world, { ...kid, yaw });
+            if (target?.type === goal.type && target.id === goal.id) {
+              input.yaw = yaw;
+              input.interact = true;
+              return input;
+            }
+            if (this.walker.arrived || !this.walker.steer(world, kid, input)) this.mode = 'idle';
+            return input;
+          }
+        }
+        const yaw = yawTo(p.x - kid.x, p.z - kid.z);
+        const t = findTarget(world, { ...kid, yaw });
         if (kid.searched.has(this.spot)) {
           this.mode = 'idle';
-        } else if (t?.type === 'furniture' && t.id === this.spot) {
+        } else if (t?.type === 'furniture' && t.id === this.spot && !searchBlock(world, { ...kid, yaw, pitch: -0.3 }, p)) {
+          input.yaw = yaw;
+          input.pitch = -0.3;
           input.interact = true;
           input.moveY = 0;
           this.walker.stop();
@@ -359,11 +383,7 @@ export class KidBot {
         } else if (this.walker.arrived) {
           input.yaw = yawTo(p.x - kid.x, p.z - kid.z);
           this.hideT += DT;
-          input.interact = this.hideT > 0.2;
-          if (this.hideT > 1) {
-            kid.searched.add(this.spot);
-            this.mode = 'idle';
-          }
+          if (this.hideT > 0.4) this.mode = 'idle';
           return input;
         } else if (!this.walker.active) {
           this.mode = 'idle';
@@ -373,8 +393,7 @@ export class KidBot {
 
     if (kid.busy) return input;
     if (!this.walker.steer(world, kid, input)) {
-      // Give up on anything that cannot be walked to, so it is not picked again.
-      if (this.mode === 'loot') kid.searched.add(this.spot);
+      // Replan without marking an unsearched drawer as empty.
       this.mode = 'idle';
     }
     return input;
@@ -414,16 +433,23 @@ export class KidBot {
       .map((p) => ({ p, cost: dist(p, kid) + Math.abs(p.floor - kid.floor) * 15 + world.rng() * 8 }))
       .sort((a, b) => a.cost - b.cost);
     for (const { p } of spots.slice(0, 5)) {
-      if (this.walker.go(kid, furnitureGoal(p))) {
+      this.light = null;
+      if (!kid.flashlight && !roomLight(world, p)) {
+        const lamp = this.map.lamps.findIndex(l => l.room === p.room && distanceTo(p, l.x, l.z) <= lampReach[l.model]);
+        const panel = this.map.switches.find(s => s.room === p.room);
+        if (lamp >= 0 && this.walker.go(kid, pointGoal(this.map.lamps[lamp], 0.85))) {
+          this.light = { ...this.map.lamps[lamp], type: 'lamp', id: lamp };
+        } else if (panel && this.walker.go(kid, pointGoal({ ...panel, x: panel.x + panel.nx * 0.45, z: panel.z + panel.nz * 0.45 }, 0.42))) {
+          this.light = { ...panel, type: 'switch', id: panel.room };
+        } else continue;
+      }
+      if (this.light || this.walker.go(kid, furnitureGoal(p, 0.55))) {
         this.spot = p.id;
         this.mode = 'loot';
         this.hideT = 0;
         return;
       }
-      kid.searched.add(p.id);
     }
-    // Everything has been rummaged through: start again.
-    if (!spots.length) kid.searched.clear();
   }
 }
 

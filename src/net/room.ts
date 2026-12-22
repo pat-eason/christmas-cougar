@@ -74,6 +74,7 @@ function cleanInput(raw: unknown): InputCommand {
   return {
     moveX: num(r.moveX, -1, 1), moveY: num(r.moveY, -1, 1), yaw: num(r.yaw, -1e6, 1e6), pitch: num(r.pitch, -1.25, 1.25),
     sprint: r.sprint === true, run: r.run === true, sneak: r.sneak === true,
+    toggleLight: r.toggleLight === true,
     interact: r.interact === true, primary: r.primary === true, use: r.use === true, held: r.held === true,
     cycle: r.cycle === 1 ? 1 : r.cycle === -1 ? -1 : 0,
     focus: r.focus === true, holdBreath: r.holdBreath === true,
@@ -310,6 +311,7 @@ export class Hub {
       const old = member.queue.shift()!.input;
       const next = member.queue[0].input;
       next.interact ||= old.interact;
+      next.toggleLight = next.toggleLight !== old.toggleLight;
       next.primary ||= old.primary;
       next.use ||= old.use;
       next.cycle ||= old.cycle;
@@ -326,7 +328,7 @@ export class Hub {
     }
     // Silence for half a second means hands off, not "keep walking".
     if (++member.idle > 30) return emptyInput(member.last.yaw);
-    return { ...member.last, interact: false, primary: false, use: false, cycle: 0 };
+    return { ...member.last, interact: false, toggleLight: false, primary: false, use: false, cycle: 0 };
   }
 
   private play(room: Room, game: Game): void {

@@ -66,7 +66,7 @@ function kidForCougar(world: World, viewer: Viewer, kid: Kid): KidSnapshot {
   if (kid.status === 'mauled') return blank;
   const inView = kid.status === 'active' && world.phase !== 'headstart' && c.state !== 'vent' && sees(world, c, kid);
   if (kid.status === 'active' && lingering(world, viewer, kid.id, inView)) return blank;
-  return { ...blank, ...nowhere, status: kid.status === 'escaped' ? 'escaped' : 'active', sneaking: false, sprinting: false, holding: false, shoesOn: false };
+  return { ...blank, ...nowhere, flashlight: false, flashlightOn: false, status: kid.status === 'escaped' ? 'escaped' : 'active', sneaking: false, sprinting: false, holding: false, shoesOn: false };
 }
 
 function cougarForKid(world: World, viewer: Viewer): Cougar {
@@ -102,6 +102,7 @@ export function snapshotFor(world: World, viewer: Viewer, trapIds: Map<Trap, num
     cougar: kid ? cougarForKid(world, viewer) : { ...c },
     doors: world.doors,
     lights: world.lights,
+    lamps: world.lamps,
     droppedKey: k && (kid || sees(world, c, k)) ? k : null,
     traps,
     // Smells carry through walls; that is what sensing is for.

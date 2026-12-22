@@ -17,6 +17,7 @@ export interface InputCommand {
   sneak: boolean;
   /** The following are edge triggered: true only on the tick pressed. */
   interact: boolean;
+  toggleLight: boolean;
   /** Kid: lay a trap. Cougar: pounce. */
   primary: boolean;
   /** Kid: hide or put on shoes. Both: ride the elevator. */
@@ -30,7 +31,7 @@ export interface InputCommand {
 
 export const emptyInput = (yaw = 0): InputCommand => ({
   moveX: 0, moveY: 0, yaw, pitch: 0, sprint: false, run: false, sneak: false,
-  interact: false, primary: false, use: false, held: false, cycle: 0, focus: false, holdBreath: false,
+  interact: false, toggleLight: false, primary: false, use: false, held: false, cycle: 0, focus: false, holdBreath: false,
 });
 
 export type Component = 'marbles' | 'string' | 'bell' | 'bricks' | 'toy' | 'tape';
@@ -111,6 +112,8 @@ export interface Kid extends Actor {
   returnPos: { x: number; z: number };
   /** Yaw the kid faces out of the hiding spot. */
   hideYaw: number;
+  flashlight: boolean;
+  flashlightOn: boolean;
   shoesFound: boolean;
   shoesOn: boolean;
   hasKey: boolean;
@@ -158,7 +161,7 @@ export interface Scent {
   kid: number;
 }
 
-export type Loot = { type: 'shoes'; owner: number } | { type: 'key' } | { type: 'part'; part: Component };
+export type Loot = { type: 'flashlight' } | { type: 'shoes'; owner: number } | { type: 'key' } | { type: 'part'; part: Component };
 
 export type GameEvent =
   | { type: 'noise'; noise: Noise }
@@ -176,6 +179,7 @@ export interface World {
   cougar: Cougar;
   doors: Door[];
   lights: boolean[];
+  lamps: boolean[];
   /** How the house looked at lights-out, for spotting what has changed. */
   initialDoors: boolean[];
   initialLights: boolean[];

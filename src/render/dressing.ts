@@ -4,13 +4,16 @@
  * here changes how a round plays. Floor items stick to the walls and stay
  * clear of doors, stairs and hiding places.
  */
+import { Box3, Matrix4 } from 'three';
+import { model as pieces } from './models';
+import { flats } from '../maps/flat-styles';
 import { FLOOR_H, WALL_T } from '../sim/config';
 import type { FurnitureKind } from '../sim/furniture';
 import type { Furniture, GameMap, RoomDef } from '../sim/map';
-import { roomLamps } from './lightgrid';
 
 export interface Placement {
   model: string;
+  lamp?: number;
   room: number;
   x: number;
   y: number;
@@ -57,7 +60,9 @@ const wall = (model: string, width: number, low: number, max = 1): WallItem => (
 
 const ART = {
   landscape: wall('paintingLandscape', 1.1, 1.38, 2),
-  portrait: wall('paintingPortrait', 0.72, 1.3, 3),
+  portrait: wall('paintingPortrait', 0.72, 1.3),
+  duchess: wall('paintingDuchess', 0.76, 1.3),
+  hound: wall('paintingHound', 0.76, 1.3),
   still: wall('paintingStill', 0.74, 1.4, 2),
   photos: wall('photoFrames', 0.78, 1.34, 2),
   poster: wall('poster', 0.66, 1.22, 2),
@@ -81,7 +86,7 @@ function wallItems(map: string, type: RoomType): WallItem[] {
   const flat = map === 'apartment';
   switch (type) {
     case 'living':
-      return manor ? [ART.portrait, ART.landscape, ART.mirror, ART.sconce, ART.wreath, ART.radiator]
+      return manor ? [ART.duchess, ART.landscape, ART.mirror, ART.sconce, ART.wreath, ART.radiator, ART.hound]
         : flat ? [ART.ac, ART.poster, ART.photos, ART.clock, ART.shelf, ART.radiator]
         : [ART.photos, ART.landscape, ART.wreath, ART.clock, ART.shelf, ART.radiator];
     case 'bedroom':
@@ -95,7 +100,7 @@ function wallItems(map: string, type: RoomType): WallItem[] {
     case 'dining':
       return [ART.landscape, ART.still, ART.sconce, ART.wreath, ART.mirror];
     case 'hall':
-      return manor ? [ART.portrait, ART.sconce, ART.antlers, ART.landscape, ART.wreath, ART.mirror]
+      return manor ? [ART.portrait, ART.sconce, ART.antlers, ART.landscape, ART.duchess, ART.wreath, ART.mirror, ART.hound]
         : flat ? [ART.still, ART.sconce, ART.radiator, ART.landscape]
         : [ART.hooks, ART.photos, ART.mirror, ART.landscape, ART.sconce, ART.radiator];
     case 'study':
@@ -128,7 +133,6 @@ interface FloorItem {
 const floor = (model: string, r: number, out = r): FloorItem => ({ model, r, out });
 
 const F = {
-  lamp: floor('floorLamp', 0.28),
   teddy: floor('teddyBear', 0.24),
   blocks: floor('toyBlocks', 0.26),
   train: floor('toyTrain', 0.45, 0.22),
@@ -154,19 +158,19 @@ function floorItems(map: string, type: RoomType): FloorItem[] {
   const flat = map === 'apartment';
   switch (type) {
     case 'living':
-      return flat ? [F.lamp, F.pizza, F.shoes, F.vase] : manor ? [F.lamp, F.vase, F.bust, F.logs, F.lamp] : [F.lamp, F.logs, F.vase, F.teddy];
+      return flat ? [F.pizza, F.shoes, F.vase] : manor ? [F.vase, F.bust, F.logs] : [F.logs, F.vase, F.teddy];
     case 'bedroom':
-      return [F.lamp, F.basket, F.shoes];
+      return [F.basket, F.shoes];
     case 'kidroom':
       return [F.teddy, F.blocks, F.train, F.shoes, F.robot, F.ball, F.basket];
     case 'kitchen':
-      return [F.trash, manor ? F.logs : F.trash];
+      return [F.trash];
     case 'dining':
-      return [F.vase, manor ? F.bust : F.lamp];
+      return manor ? [F.vase, F.bust] : [F.vase];
     case 'hall':
-      return manor ? [F.bust, F.vase, F.umbrella, F.bust, F.lamp] : [F.umbrella, F.shoes, F.vase];
+      return manor ? [F.bust, F.vase, F.umbrella, F.bust] : [F.umbrella, F.shoes, F.vase];
     case 'study':
-      return [F.lamp, manor ? F.bust : F.trash];
+      return [manor ? F.bust : F.trash];
     case 'play':
       return [F.train, F.blocks, F.teddy, F.ball, F.robot, F.sled];
     case 'mail':
@@ -258,8 +262,8 @@ type Topping = [string, number, number, number, number?];
 function toppings(f: Furniture, type: RoomType, rnd: () => number): Topping[] {
   const pick = <T>(...list: T[]): T => list[Math.floor(rnd() * list.length)];
   const by: Partial<Record<FurnitureKind, () => Topping[]>> = {
-    nightstand: () => [['tableLamp', -0.05, 0.61, -0.06], [pick('mug', 'bookStack', 'photoStand'), 0.12, 0.61, 0.12]],
-    dresser: () => [[pick('tableLamp', 'radio', 'snowGlobe'), -0.34, 0.99, 0], [pick('photoStand', 'bookStack', 'snowGlobe', 'phone'), 0.32, 0.99, 0.02]],
+    nightstand: () => [['mug', 0.15, 0.61, 0.14]],
+    dresser: () => [[pick('photoStand', 'bookStack', 'snowGlobe', 'phone'), 0.32, 0.99, 0.02]],
     coffeeTable: () => [[pick('bookStack', 'snowGlobe', 'candleStick'), 0.34, 0.45, -0.06], [pick('mug', 'mug', 'fruitBowl'), -0.3, 0.45, 0.1]],
     table: () => (type === 'dining' ? [['plateSetting', 0, 0.805, 0]] : [['fruitBowl', 0.2, 0.805, 0], ['mug', -0.4, 0.805, 0.2]]),
     desk: () => [[pick('paperStack', 'bookStack'), 0.46, 0.8, 0]],
@@ -279,14 +283,63 @@ export function dress(map: GameMap): Placement[] {
   const rnd = seeded(map.def.id);
   const id = map.def.id;
   const slots = wallSlots(map);
+  // Furniture collision footprints omit details such as headboards and chimney
+  // breasts. Use the exported extents for decorations, once at level creation.
+  const local = new Map<string, Box3>();
+  const bounds = (name: string, x: number, y: number, z: number, yaw: number) => {
+    let box = local.get(name);
+    if (!box) {
+      box = new Box3();
+      for (const { geometry } of pieces(name)) {
+        if (!geometry.boundingBox) geometry.computeBoundingBox();
+        box.union(geometry.boundingBox!);
+      }
+      local.set(name, box);
+    }
+    return box.clone().applyMatrix4(new Matrix4().makeRotationY(yaw).setPosition(x, y, z));
+  };
+  const occupied = map.rooms.map(() => [] as Box3[]);
+  for (const f of map.furniture) {
+    if (f.room >= 0) occupied[f.room].push(bounds(f.kind, f.x, f.floor * FLOOR_H, f.z, f.rot * Math.PI / 2));
+  }
+  const fits = (name: string, s: Slot, x = s.x, z = s.z) => {
+    const box = bounds(name, x, s.floor * FLOOR_H, z, s.yaw).expandByScalar(0.015);
+    // Long curtain rods and shelves must stop before the perpendicular wall.
+    const side = s.nx ? 'z' : 'x';
+    if (box.min[side] < s[side] - 0.5 && !along(slots[s.room], s, -1)) return false;
+    if (box.max[side] > s[side] + 0.5 && !along(slots[s.room], s, 1)) return false;
+    return !occupied[s.room].some((other) => box.intersectsBox(other));
+  };
   const types = map.rooms.map((r) => roomType(id, r));
   const put = (model: string, room: number, x: number, z: number, y = 0, yaw = 0) => {
-    out.push({ model, room, x, y: map.rooms[room].floor * FLOOR_H + y, z, yaw });
+    const height = map.rooms[room].floor * FLOOR_H + y;
+    if (!map.rooms[room].outdoor) occupied[room].push(bounds(model, x, height, z, yaw));
+    out.push({ model, room, x, y: height, z, yaw });
   };
   const onSlot = (model: string, s: Slot) => put(model, s.room, s.x, s.z, 0, s.yaw);
 
+  map.lamps.forEach((lamp, i) => {
+    put(map.rooms[lamp.room].outdoor ? 'workLight' : lamp.model, lamp.room, lamp.x, lamp.z, lamp.height);
+    out[out.length - 1].lamp = i;
+  });
+
+  // The entry bench has its own coat rack and a boot mat.
+  if (id === 'house') {
+    const hall = map.rooms.findIndex(room => room.id === 'hall');
+    put('coatHooks', hall, 11 + WALL_T / 2, 17.96, 0, Math.PI / 2);
+    put('shoePile', hall, 12.04, 17.95, 0, Math.PI / 2);
+  }
+  if (id === 'mansion') {
+    const nursery = map.rooms.findIndex(room => room.id === 'nursery');
+    put('playMat', nursery, 26.5, 19.9);
+    put('toyTrain', nursery, 26.55, 20.5, 0.03, 0.5);
+    put('toyBlocks', nursery, 27.3, 19.35, 0.03);
+    put('teddyBear', nursery, 25.6, 19.6, 0.03, 0.8);
+    put('toyRobot', nursery, 25.75, 20.75, 0.03, 1.8);
+  }
+
   // Ceiling fittings hang where the light already comes from.
-  for (const lamp of roomLamps(map)) {
+  for (const lamp of map.overheads) {
     const type = types[lamp.room];
     if (type === 'elevator') continue;
     const [, , w, d] = map.rooms[lamp.room].rects[0];
@@ -303,7 +356,13 @@ export function dress(map: GameMap): Placement[] {
     const yaw = (f.rot * Math.PI) / 2;
     const cos = Math.cos(yaw);
     const sin = Math.sin(yaw);
-    for (const [model, dx, y, dz, turn] of toppings(f, types[f.room], rnd)) {
+    const flat = id === 'apartment' && f.kind === 'table' ? flats[map.rooms[f.room].name.split(' ')[0]] : undefined;
+    const items = flat
+      ? flat.table.map<Topping>((item, i) => [item, i ? -0.39 : 0.21, 0.805, i * 0.16])
+      : toppings(f, types[f.room], rnd);
+    if (id === 'apartment' && f.kind === 'nightstand' && rnd() < 0.45) items.length = 0;
+    if (id === 'apartment' && f.kind === 'counter' && rnd() < 0.5) items[1][0] = 'cookiePlate';
+    for (const [model, dx, y, dz, turn] of items) {
       put(model, f.room, f.x + dx * cos + dz * sin, f.z - dx * sin + dz * cos, y, yaw + (turn ?? (rnd() - 0.5) * (model === 'garland' ? 0 : 0.5)));
     }
     const hang = f.kind === 'counter' ? 'upperCabinet' : f.kind === 'sink' && types[f.room] === 'bathroom' ? 'medicineCabinet' : null;
@@ -331,8 +390,9 @@ export function dress(map: GameMap): Placement[] {
 
     if (!room.outdoor) {
       for (const s of list) {
+        if (room.id === 'conservatory') continue;
         if (!s.window || covered(map.furniture, s, 1.3, 1.2)) continue;
-        if (!s.used) onSlot('windowDressing', s);
+        if (!s.used && fits('windowDressing', s)) onSlot('windowDressing', s);
         s.used = true;
         for (const step of [-1, 1]) {
           const beside = along(list, s, step);
@@ -344,6 +404,11 @@ export function dress(map: GameMap): Placement[] {
     // Wall art, spread around the room.
     const counts = new Map<string, number>();
     const items = wallItems(id, type);
+    if (id === 'apartment' && type === 'living') {
+      const art = [ART.photos, ART.still, ART.landscape, ART.hound, ART.poster];
+      const index = Object.keys(flats).indexOf(room.name.split(' ')[0]);
+      items[1] = art[(index + 1) % art.length];
+    }
     let next = 0;
     const order = [...list].sort(() => rnd() - 0.5);
     for (const s of order) {
@@ -353,7 +418,7 @@ export function dress(map: GameMap): Placement[] {
         if ((counts.get(item.model) ?? 0) >= item.max) continue;
         const sides = [along(list, s, -1), along(list, s, 1)];
         if (item.width > 0.9 && sides.some((o) => !o || o.used || o.window)) continue;
-        if (covered(map.furniture, s, item.width, item.low)) continue;
+        if (covered(map.furniture, s, item.width, item.low) || !fits(item.model, s)) continue;
         onSlot(item.model, s);
         counts.set(item.model, (counts.get(item.model) ?? 0) + 1);
         next = (next + k + 1) % items.length;
@@ -365,7 +430,8 @@ export function dress(map: GameMap): Placement[] {
     }
 
     // Floor clutter, against walls and preferably in corners.
-    const floors = floorItems(id, type);
+    const hearth = map.furniture.some(f => f.room === ri && f.kind === 'fireplace');
+    const floors = floorItems(id, type).filter(item => item !== F.logs || hearth);
     if (floors.length) {
       const area = room.rects.reduce((n, [, , w, d]) => n + w * d, 0);
       const want = Math.min(floors.length, type === 'balcony' ? 1 : Math.max(2, Math.round(area / 9)));
@@ -384,7 +450,7 @@ export function dress(map: GameMap): Placement[] {
           && !map.def.kidSpawns.some((p) => p.floor === s.floor && Math.hypot(p.x - x, p.z - z) < item.r + 0.4)
           && !(map.def.vents ?? []).some((v) => v.floor === s.floor && Math.hypot(v.x - x, v.z - z) < item.r + 0.5)
           && !taken.some((t) => Math.hypot(t.x - x, t.z - z) < t.r + item.r + 0.1);
-        if (!clear) continue;
+        if (!clear || !fits(item.model, s, x, z)) continue;
         put(item.model, ri, x, z, 0, s.yaw);
         taken.push({ x, z, r: item.r });
         placed++;
@@ -427,9 +493,18 @@ function rugs(map: GameMap, ri: number, type: RoomType, put: Put): void {
     }
     return;
   }
-  if (!clear || small < 3) return;
+  if (!clear || small < 3 || room.id === 'nursery') return;
+  if (room.id === 'master') {
+    if (id === 'mansion') put('manorRug', ri, 8.6, 7.8, 0.005);
+    else put('rugBlue', ri, 21, 15, 0.005, Math.PI / 2);
+    return;
+  }
+  if (id === 'mansion' && type === 'dining') {
+    put('manorRug', ri, 29.6, 19, 0.005);
+    return;
+  }
   const turn = w >= d ? 0 : Math.PI / 2;
-  if (type === 'living' && small >= 5) put(id === 'mansion' ? 'rugBlue' : 'rugGreen', ri, cx, cz, 0.006, turn);
+  if (type === 'living' && small >= 5) put(id === 'mansion' ? 'rugBlue' : flats[room.name.split(' ')[0]]?.rug ?? 'rugGreen', ri, cx, cz, 0.006, turn);
   else if (type === 'kidroom') put('rugRound', ri, cx, cz, 0.006);
   else if (type === 'bedroom' || type === 'study') put('rugGreen', ri, cx, cz, 0.006, turn);
   else if (type === 'dining' && small >= 5) put('rugBlue', ri, cx, cz, 0.004, turn);

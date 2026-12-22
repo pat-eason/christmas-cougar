@@ -31,6 +31,7 @@ const studio = async () => {
       const map = buildMap(MAPS[i]);
       const world = createWorld(map, { kids: 1, headstart: 60, seed: 7 });
       world.lights.fill(true);
+      world.lamps.fill(true);
       const view = new MatchView(world, { side: 'cougar', id: 0, kidLook: DEFAULT_KID, cougarLook: DEFAULT_COUGAR });
       const intro = new Intro(map, view.scene, view.level, DEFAULT_COUGAR, DEFAULT_KID, -1, 1);
       for (const door of world.doors) if (!['exit', 'garage'].includes(map.doors[world.doors.indexOf(door)].kind)) Object.assign(door, { open: true, swing: 1 });

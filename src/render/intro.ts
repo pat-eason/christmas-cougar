@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { BOT_LOOKS, type CougarLook, type KidLook } from '../cosmetics';
 import { FLOOR_H } from '../sim/config';
 import { roomAt, type GameMap, type Point } from '../sim/map';
-import { BALL, Batch, disposeGroup, SPHERE } from './batch';
+import { BALL, Batch, CYLINDER, disposeGroup, SPHERE } from './batch';
 import { BEATS, Chimney, SCALE, stageCougar } from './chimney';
 import { halo } from './glow';
 import { model } from './models';
@@ -102,7 +102,11 @@ export class Intro {
     this.cougar.root.scale.setScalar(SCALE);
     this.exterior.add(this.cougar.root);
 
-    const beds = map.furniture.filter((f) => f.kind === 'bed');
+    const beds = map.furniture.filter(f => f.kind === 'bed' || f.kind === 'doubleBed').map(f => {
+      const offset = f.kind === 'doubleBed' ? 0.6 : 0;
+      const yaw = f.rot * Math.PI / 2;
+      return { ...f, x: f.x - offset * Math.cos(yaw), z: f.z + offset * Math.sin(yaw) };
+    });
     this.sleepers = Array.from({ length: kids }, (_, i) => {
       const spawn = map.def.kidSpawns[i % map.def.kidSpawns.length];
       const near = beds.filter((f) => f.floor === spawn.floor)
@@ -204,6 +208,45 @@ export class Intro {
 
     const door = cx - w * 0.08;
     b.model(model('porch'), door, 0, z1 + 0.02);
+    if (map.def.id === 'mansion') {
+      // A deep portico with paired columns and a gilded cornice.
+      b.box(door, 0, z1 + 1.45, 6.9, 0.12, 2.9, trim, 'marble');
+      for (const dx of [-2.85, -2.05, 2.05, 2.85]) {
+        const x = door + dx;
+        b.shape(CYLINDER, x, h / 2, z1 + 2.28, 0.49, h, 0.49, trim, 'marble');
+        for (const y of [0.12, h - 0.44]) {
+          b.box(x, y, z1 + 2.28, 0.69, 0.44, 0.69, trim, 'marble');
+          b.box(x, y + 0.18, z1 + 2.28, 0.72, 0.08, 0.72, 0xc99c51);
+        }
+      }
+      b.box(door, h, z1 + 1.25, 7, 0.55, 3.45, trim, 'marble');
+      b.box(door, h + 0.43, z1 + 1.25, 7.25, 0.12, 3.6, 0xe5b459);
+      b.box(door, h + 0.55, z1 + 1.25, 7.44, 0.21, 3.74, 0xffffff, 'snow');
+      for (const x of [x0 + 3, x1 - 3]) {
+        b.box(x, h, cz, 1.25, 4.9, 1.5, 0xffffff, 'brick');
+        b.box(x, h + 4.65, cz, 1.52, 0.35, 1.77, trim, 'snow');
+      }
+    } else if (!house) {
+      b.box(door, 3.22, z1 + 1, 5.4, 0.43, 2.25, 0x246258, 'metal');
+      b.box(door, 3.65, z1 + 1, 5.52, 0.12, 2.35, 0xffffff, 'snow');
+      for (const side of [-1, 1]) {
+        b.box(door + side * 2.44, 0, z1 + 1.94, 0.17, 3.22, 0.17, 0x283438, 'metal');
+        const x = cx + side * w * 0.32;
+        b.box(x, h + 0.55, cz, 3, 1.8, 3.5, 0x877474, 'brick');
+        b.box(x, h + 2.35, cz, 3.3, 0.2, 3.8, 0xffffff, 'snow');
+        for (let floor = 1; floor < storeys; floor++) {
+          const y = floor * FLOOR_H;
+          b.box(x, y, z1 + 0.65, 4.6, 0.14, 1.3, 0x28323b, 'metal');
+          b.box(x, y + 1, z1 + 1.28, 4.6, 0.09, 0.09, 0x28323b);
+          for (let i = -7; i <= 7; i++) b.box(x + i * 0.32, y, z1 + 1.28, 0.055, 1, 0.055, 0x28323b, 'white', { r: 0 });
+        }
+      }
+    } else {
+      for (const side of [-1, 1]) {
+        b.model(model('snowyBush'), door + side * 1.65, 0, z1 + 1.6, side, 1.35);
+        string([door + side * 1.05, 0.35, z1 + 1.15], [door + side * 1.05, 2.58, z1 + 1.15]);
+      }
+    }
     for (let s = 0; s < storeys; s++) {
       for (let x = x0 + 2; x < x1 - 1.4; x += 3.4) {
         if (s === 0 && Math.abs(x - door) < 1.9) continue;

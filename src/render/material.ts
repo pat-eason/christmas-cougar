@@ -4,6 +4,7 @@
  * light comes from a per-floor lightmap (see lightgrid.ts).
  */
 import * as THREE from 'three';
+import { FLASHLIGHT_COS, FLASHLIGHT_RANGE } from '../sim/illumination';
 import { FLOOR_H } from '../sim/config';
 import { texture, type TextureKey } from './textures';
 
@@ -32,6 +33,9 @@ const lightUniforms = {
   roomTex: { value: blank as THREE.Texture },
   shadowStatic: { value: staticShadows.depthTexture as THREE.Texture },
   shadowDynamic: { value: dynamicShadows.depthTexture as THREE.Texture },
+  beamCount: { value: 0 },
+  beamPos: { value: many(4, () => new THREE.Vector4()) },
+  beamDir: { value: many(4, () => new THREE.Vector3()) },
   lightCount: { value: 0 },
   lightPos: { value: many(MAX_LIGHTS, () => new THREE.Vector4()) },
   lightColor: { value: many(MAX_LIGHTS, () => new THREE.Vector4()) },
@@ -99,6 +103,9 @@ precision highp sampler2DShadow;
 uniform sampler2D roomTex;
 uniform sampler2DShadow shadowStatic;
 uniform sampler2DShadow shadowDynamic;
+uniform int beamCount;
+uniform vec4 beamPos[4];
+uniform vec3 beamDir[4];
 uniform int lightCount;
 uniform vec4 lightPos[${MAX_LIGHTS}];
 uniform vec4 lightColor[${MAX_LIGHTS}];
@@ -149,6 +156,18 @@ vec3 directLight(vec3 N, float level) {
       }
     }
     sum += lightColor[i].rgb * (fall * facing * shade);
+  }
+  // A broad soft edge around a small warm centre, clipped at room walls.
+  for (int i = 0; i < 4; i++) {
+    if (i >= beamCount) break;
+    if (abs(beamPos[i].w - room) > 0.5) continue;
+    vec3 ray = vWorld - beamPos[i].xyz;
+    float distanceToLight = max(length(ray), 0.001);
+    ray /= distanceToLight;
+    float aim = dot(ray, beamDir[i]);
+    float cone = smoothstep(${FLASHLIGHT_COS - 0.16}, 0.96, aim) + 0.45 * smoothstep(0.94, 0.99, aim);
+    float fade = 1.0 - smoothstep(0.35, ${FLASHLIGHT_RANGE}, distanceToLight);
+    sum += vec3(1.0, 0.87, 0.58) * cone * fade * max(0.0, dot(N, -ray));
   }
   // Moonlight, traced back through the window it came in by: frame, cross bars and all.
   for (int i = 0; i < ${MAX_WINDOWS}; i++) {

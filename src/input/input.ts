@@ -209,6 +209,7 @@ export class Input {
       moveX, moveY, yaw: this.yaw, pitch: this.pitch, sprint,
       run: kid && (this.held('ShiftLeft', 'ShiftRight') || stickMag > 0.92),
       sneak: this.sneakToggle,
+      toggleLight: kid && (this.hit('KeyT') || this.padPressed(B.down)),
       interact: this.hit('KeyE') || this.padPressed(B.a),
       primary: kid
         ? this.hit('KeyG', 'Mouse0') || this.padPressed(B.rb)

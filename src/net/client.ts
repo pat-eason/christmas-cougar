@@ -128,6 +128,7 @@ export class NetMatch {
       door.locked = d.locked;
       if (first || Math.abs(door.swing - d.swing) > 0.35) door.swing = d.swing;
     });
+    world.lamps.splice(0, world.lamps.length, ...snap.lamps);
     world.lights.splice(0, world.lights.length, ...snap.lights);
     world.droppedKey = snap.droppedKey;
     world.garage = snap.garage;

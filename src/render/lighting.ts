@@ -5,6 +5,7 @@
  * The soft fill underneath comes from lightgrid.ts.
  */
 import * as THREE from 'three';
+import { beamRoom } from '../sim/illumination';
 import { FLOOR_H } from '../sim/config';
 import type { GameMap } from '../sim/map';
 import type { World } from '../sim/types';
@@ -12,6 +13,7 @@ import { MAX_LIGHTS, MAX_WINDOWS, shared, SHADOW_TILES, staticShadows, dynamicSh
 
 /** A lamp model the level has placed, at the point its light comes from. */
 export interface Fixture {
+  lamp?: number;
   model: string;
   x: number;
   y: number;
@@ -48,6 +50,7 @@ const SOURCES: Record<string, Source> = {
 const CEILING = new Set(['flushLamp', 'pendantLamp', 'chandelier']);
 
 interface Light extends Source {
+  lamp?: number;
   position: THREE.Vector3;
   facing: THREE.Vector3;
   room: number;
@@ -134,11 +137,11 @@ export class Lighting {
     this.rooms.needsUpdate = true;
     shared.roomTex.value = this.rooms;
 
-    const add = (kind: string, x: number, y: number, z: number, room: number, floor: number, follows: boolean, facing?: THREE.Vector3) => {
+    const add = (kind: string, x: number, y: number, z: number, room: number, floor: number, follows: boolean, facing?: THREE.Vector3, lamp?: number) => {
       const source = SOURCES[kind];
       if (!source || room < 0) return;
       this.lights.push({
-        ...source, position: new THREE.Vector3(x, y, z), facing: facing ?? new THREE.Vector3(0, -1, 0),
+        ...source, lamp, position: new THREE.Vector3(x, y, z), facing: facing ?? new THREE.Vector3(0, -1, 0),
         room, floor, switched: follows, on: true, pool: CEILING.has(kind) ? 1 : 0,
       });
     };
@@ -146,7 +149,7 @@ export class Lighting {
       const floor = map.rooms[f.room].floor;
       // Hang the light clear of the fitting, or its own shade would shadow the room.
       const y = CEILING.has(f.model) ? floor * FLOOR_H + FLOOR_H - 0.55 : f.y;
-      add(f.model, f.x, y, f.z, f.room, floor, switched.has(f.room));
+      add(f.model, f.x, y, f.z, f.room, floor, switched.has(f.room), undefined, f.lamp);
     }
     // A big room's several lamps share the job, so it is not several times as bright.
     const ceiling = new Map<number, number>();
@@ -219,7 +222,15 @@ export class Lighting {
   /** Follows the light switches. */
   sync(world: World, time: number): void {
     this.time = time;
-    for (const light of this.lights) light.on = !light.switched || world.lights[light.room];
+    shared.beamCount.value = 0;
+    for (const kid of world.kids) {
+      const room = beamRoom(world, kid);
+      if (room < 0 || shared.beamCount.value >= shared.beamPos.value.length) continue;
+      const i = shared.beamCount.value++;
+      shared.beamPos.value[i].set(kid.x, kid.y + 0.85, kid.z, room + 1);
+      shared.beamDir.value[i].set(-Math.sin(kid.yaw), Math.tan(THREE.MathUtils.clamp(kid.pitch, -1, 1)), -Math.cos(kid.yaw)).normalize();
+    }
+    for (const light of this.lights) light.on = light.lamp === undefined ? !light.switched || world.lights[light.room] : world.lamps[light.lamp];
     for (const m of this.shaftMaterials) m.uniforms.time.value = time;
   }
 
@@ -364,6 +375,7 @@ export class Lighting {
     this.depth.dispose();
     for (const g of this.shafts) for (const m of g.children) (m as THREE.Mesh).geometry.dispose();
     for (const m of this.shaftMaterials) m.dispose();
+    shared.beamCount.value = 0;
     shared.lightCount.value = 0;
     shared.windowCount.value = 0;
   }

@@ -6,7 +6,7 @@ import { FLOOR_H } from '../sim/config';
 import { stairProgress, type GameMap } from '../sim/map';
 
 /** Level.ts builds every flight with this many. */
-export const TREADS = 12;
+export const TREADS = 16;
 
 export interface Ground {
   ramp: number;
