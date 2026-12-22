@@ -74,7 +74,7 @@ function cleanInput(raw: unknown): InputCommand {
   return {
     moveX: num(r.moveX, -1, 1), moveY: num(r.moveY, -1, 1), yaw: num(r.yaw, -1e6, 1e6), pitch: num(r.pitch, -1.25, 1.25),
     sprint: r.sprint === true, run: r.run === true, sneak: r.sneak === true,
-    interact: r.interact === true, primary: r.primary === true, use: r.use === true,
+    interact: r.interact === true, primary: r.primary === true, use: r.use === true, held: r.held === true,
     cycle: r.cycle === 1 ? 1 : r.cycle === -1 ? -1 : 0,
     focus: r.focus === true, holdBreath: r.holdBreath === true,
   };

@@ -1,8 +1,8 @@
 /* Page layout. The look of every piece comes from ui/kit/kit.css. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* Everything in the UI is sized in rem, so it scales with the window. */
-html { font-size: clamp(11px, min(2.22vh, 1.7vw), 26px); }
+/* The interface is laid out on a page 900 lines tall, which ui/stage.ts scales to fit the window. */
+html { font-size: 20px; }
 html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
 
 body {
@@ -11,12 +11,15 @@ body {
   user-select: none;
 }
 
-#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#screen { position: fixed; overflow: hidden; background: #000; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* The transform makes this what everything "fixed" inside it is fixed to; cqw and cqh are hundredths of it. */
+#stage { position: absolute; left: 0; top: 0; overflow: hidden; container: stage / size; transform-origin: 0 0; }
 
 .hidden { display: none !important; }
 
 /* Letterbox for cutscenes. */
-body::before, body::after {
+#stage::before, #stage::after {
   content: '';
   position: fixed;
   left: 0;
@@ -27,13 +30,13 @@ body::before, body::after {
   transition: height 0.3s;
   pointer-events: none;
 }
-body::before { top: 0; }
-body::after { bottom: 0; }
-body.cinema::before, body.cinema::after { height: 9vh; }
+#stage::before { top: 0; }
+#stage::after { bottom: 0; }
+body.cinema #stage::before, body.cinema #stage::after { height: 9cqh; }
 
 #subtitle {
   position: fixed;
-  bottom: 11vh;
+  bottom: 11cqh;
   width: 100%;
   padding: 0 var(--space-5);
   text-align: center;
@@ -46,7 +49,7 @@ body.cinema::before, body.cinema::after { height: 9vh; }
   pointer-events: none;
 }
 
-#skip { position: fixed; right: 2.5vw; bottom: 2vh; z-index: 5; }
+#skip { position: fixed; right: 2.5cqw; bottom: 2cqh; z-index: 5; }
 #fade { position: fixed; inset: 0; z-index: 6; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.45s; }
 #fade.on { opacity: 1; }
 
@@ -68,9 +71,9 @@ body.cinema::before, body.cinema::after { height: 9vh; }
 
 .menu { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; }
 .menu.panel { background: rgba(8, 8, 32, 0.7); }
-.menu.hub, .menu.side { justify-content: flex-start; padding-left: 4.5vw; }
+.menu.hub, .menu.side { justify-content: flex-start; padding-left: 4.5cqw; }
 
-.menu-card { display: flex; flex-direction: column; width: min(29rem, 92vw); max-height: 88vh; }
+.menu-card { display: flex; flex-direction: column; width: min(29rem, 92cqw); max-height: 88cqh; }
 .menu-card > .cc-heading { margin-bottom: var(--space-3); }
 .menu-sub {
   margin-bottom: var(--space-3);
@@ -100,17 +103,18 @@ body.cinema::before, body.cinema::after { height: 9vh; }
 
 #objectives { position: absolute; top: var(--space-5); left: var(--space-5); }
 #clock { position: absolute; top: var(--space-3); left: 50%; transform: translateX(-50%); }
-#feed { position: absolute; top: var(--space-5); right: var(--space-5); display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); max-width: 32vw; }
+#feed { position: absolute; top: var(--space-5); right: var(--space-5); display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); max-width: 32cqw; }
 #banner { position: absolute; top: 24%; width: 100%; }
 #bottom { display: none; }
-#prompt, #progress { position: absolute; left: 0; right: 0; display: flex; justify-content: center; }
-#prompt { bottom: 17vh; }
-#progress { bottom: 24vh; }
+#prompt { position: absolute; left: 0; right: 0; display: flex; justify-content: center; }
+#prompt { bottom: 17cqh; }
+/* The trap slots reach the middle of a 4:3 screen. */
+@container stage (max-aspect-ratio: 3/2) { #prompt { bottom: 25cqh; } }
 #gauges { position: absolute; left: var(--space-5); bottom: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
 #inventory { position: absolute; right: var(--space-5); bottom: var(--space-5); max-width: 22rem; text-align: right; }
 #help { position: absolute; bottom: var(--space-2); left: 0; right: 0; text-align: center; opacity: 0.85; }
 /* Squarer and narrower screens have no room between the gauges and the toy bag. */
-@media (max-width: 1100px), (max-aspect-ratio: 3/2) { #help { display: none; } }
+@container stage (max-aspect-ratio: 3/2) { #help { display: none; } }
 
 #crosshair { position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--snow); box-shadow: 0 0 0 2px var(--ink); }
 
@@ -118,10 +122,10 @@ body.cinema::before, body.cinema::after { height: 9vh; }
 #vignette.slats {
   background:
     radial-gradient(ellipse at center, transparent 38%, rgba(0, 0, 0, 0.9) 80%),
-    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.82) 0 3vh, transparent 3vh 13vh);
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.82) 0 3cqh, transparent 3cqh 13cqh);
 }
 #vignette.under { background: linear-gradient(180deg, #000 0 30%, transparent 46%, transparent 68%, #000 92%); }
-#vignette.tired:not(.slats):not(.under) { box-shadow: inset 0 0 14vh rgba(120, 160, 255, 0.35); }
+#vignette.tired:not(.slats):not(.under) { box-shadow: inset 0 0 14cqh rgba(120, 160, 255, 0.35); }
 
 .marker { position: absolute; width: 0; height: 0; display: flex; align-items: center; justify-content: center; }
 
@@ -149,4 +153,4 @@ body.cinema::before, body.cinema::after { height: 9vh; }
 
 /* Clear the screen for cutscenes; comic words stay. */
 body.cinema #objectives, body.cinema #clock, body.cinema #gauges, body.cinema #inventory, body.cinema #help,
-body.cinema #feed, body.cinema #prompt, body.cinema #progress, body.cinema #markers { visibility: hidden; }
+body.cinema #feed, body.cinema #prompt, body.cinema #markers { visibility: hidden; }

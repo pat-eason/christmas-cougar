@@ -81,6 +81,27 @@ describe.each(MAPS)('$name', (def) => {
     expect(world.winner).toBe('kids');
   });
 
+  it('makes a kid hold the button to hide', () => {
+    const world = createWorld(map, { kids: 1, headstart: 60, seed: 3 });
+    const kid = world.kids[0];
+    const bed = map.furniture.find((f) => f.kind === 'bed' && f.floor === kid.floor)!;
+    Object.assign(kid, { x: bed.x + 1.1, z: bed.z });
+    const yaw = yawTo(bed.x - kid.x, bed.z - kid.z);
+    for (let i = 0; i < 3; i++) step(world, [emptyInput(yaw)], emptyInput());
+    expect(findTarget(world, kid)?.label).toContain('Hold to hide');
+    const press = { ...emptyInput(yaw), interact: true, held: true };
+    // A tap is not enough...
+    step(world, [press], emptyInput());
+    expect(kid.busy?.type).toBe('hide');
+    for (let i = 0; i < TICK_RATE; i++) step(world, [emptyInput(yaw)], emptyInput());
+    expect(kid.status).toBe('active');
+    expect(kid.busy).toBeNull();
+    // ...and holding on is, without climbing straight back out.
+    step(world, [press], emptyInput());
+    for (let i = 0; i < TICK_RATE * 1.5; i++) step(world, [{ ...emptyInput(yaw), held: true }], emptyInput());
+    expect(kid.status).toBe('hidden');
+  });
+
   it('gives the cougar the win once every kid is mauled', () => {
     const world = createWorld(map, { kids: 2, headstart: 0, seed: 5 });
     for (const kid of world.kids) {

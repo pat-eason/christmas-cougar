@@ -308,8 +308,8 @@ export class KidBot {
       input.sprint = d < 7;
       input.run = true;
       const t = findTarget(world, kid);
-      if (t?.type === 'furniture' && t.id === this.spot && t.use) {
-        input.use = true;
+      if (t?.type === 'furniture' && t.id === this.spot && t.hold) {
+        input.use = input.held = true;
         this.mode = 'hidden';
         this.hideT = 7 + world.rng() * 8;
         this.walker.stop();
@@ -318,7 +318,7 @@ export class KidBot {
       if (this.walker.arrived) {
         const p = this.map.furniture[this.spot];
         input.yaw = yawTo(p.x - kid.x, p.z - kid.z);
-        input.use = true;
+        input.use = input.held = true;
         this.mode = 'hidden';
         this.hideT = 7 + world.rng() * 8;
         this.walker.stop();
@@ -326,6 +326,12 @@ export class KidBot {
       }
       if (!this.walker.active) this.mode = 'idle';
     } else if (this.mode === 'hidden') {
+      // Keep hold until it is all the way in.
+      input.held = kid.busy?.type === 'hide';
+      if (input.held) {
+        input.yaw = kid.yaw;
+        return input;
+      }
       this.mode = 'idle';
     } else {
       if (kid.shoesFound && !kid.shoesOn && !kid.busy && !danger) {

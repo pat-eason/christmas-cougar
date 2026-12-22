@@ -46,6 +46,6 @@
 
   localStorage.setItem('christmas-cougar', JSON.stringify({
     kid: {}, cougar: {},
-    settings: { resolution: '1080', sensitivity: 1, invertY: false, volume: 0.7, interlace: false, look: 2 },
+    settings: { resolution: '1080', screen: '16:9', sensitivity: 1, invertY: false, volume: 0.7, interlace: false, look: 2 },
   }));
 })();

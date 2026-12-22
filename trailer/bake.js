@@ -80,14 +80,46 @@ export const SEQUENCES = {
     drive: (t) => ({ pose: stand(t), mood: { light: 0.4, act: hang(0, 1, Math.sin(t / 3 * Math.PI * 2)) } }),
     face: (t) => faces(t, [[0, GRIN], [0.9, GRIN], [1.08, SMIRK], [2, SMIRK], [2.1, { ...SMIRK, ...BLINK }], [2.28, GRIN], [3, GRIN]]),
   },
-  // The box: in mid air with everything open.
-  coverCat: { seconds: 0.1, drive: (t) => ({ pose: stand(t, { speed: 5 }), mood: { pounce: 0.5, roar: 1, light: 0.35 } }) },
-  // The box: running for it, with one shoe.
+  // The box: out of the fireplace in one bound, a paw the size of your head coming at you.
+  coverCat: {
+    seconds: 0.1,
+    drive: (t) => ({
+      pose: stand(t),
+      mood: {
+        light: 0.3, roar: 1,
+        act: {
+          k: 1, hips: { y: 0.72, z: 0.55, pitch: 0.12 }, spine: 0.06, chest: 0.02, roll: 0.12, gaze: -0.8, look: 0.16, cock: -0.16, stretch: 0.12, tail: 1.3, lash: 0.7,
+          paws: [{ y: 0.7, z: -1.0, wide: true, curl: 1.15 }, { y: 0.74, z: -0.8, wide: true, curl: 1.1 }, { y: 0.4, z: 1.15, wide: true, curl: -0.9 }, { y: 0.3, z: 1.05, wide: true, curl: -0.8 }],
+        },
+      },
+    }),
+    tweak: ({ rig }) => {
+      rig.get('shoulderL').rotation.z -= 0.5;
+      rig.get('shoulderR').rotation.z += 0.8;
+      rig.get('wristL').scale.setScalar(1.68);
+      rig.get('wristR').scale.setScalar(1.3);
+      rig.get('hipL').rotation.z -= 0.35;
+      rig.get('hipR').rotation.z += 0.35;
+    },
+  },
+  // The box: legging it, one shoe rescued, one hand out to push the reader aside.
   coverKid: {
     seconds: 0.1, who: 'kid',
     drive: (t) => ({ phase: 0.42, speed: 4.6, sprinting: true, sneaking: false, scared: true, time: 20 + t, wind: 0.8 }),
-    act: { k: 0.55, hips: 0.5, tilt: -0.22, curl: 0.2, nod: 0.2, face: { eyes: 3, brow: 2, mouth: 'yell', gaze: 0.6 } },
+    act: (V) => ({
+      k: 1, hips: 0.52, tilt: -0.3, roll: 0.16, curl: 0.05, twist: 0.35, nod: 0.3, look: -0.2, cock: 0.2, stretch: 0.05,
+      hands: {
+        L: { at: V(-0.34, 0.74, -0.5), k: 1, along: V(-0.35, 0.75, -0.55), face: V(0.1, 0, -1), pole: V(-1, -0.4, 0.2) },
+        R: { at: V(0.62, 0.98, -0.05), k: 1, along: V(0.6, 1, 0), face: V(0, 0, -1), pole: V(1, -0.2, 0.3), grip: true },
+      },
+      feet: {
+        L: { at: V(-0.12, 0.3, -0.5), k: 1, along: V(-0.1, 0.75, -0.65), face: V(0, 0.6, 0.8), pole: V(-0.2, 1, -0.6) },
+        R: { at: V(0.12, 0.2, 0.42), k: 1, along: V(0, -1, 0.3), face: V(0, -0.3, -1), pole: V(0.1, 0, -1) },
+      },
+      face: { eyes: 3, brow: 2, mouth: 'yell', gaze: 0 },
+    }),
     hold: 'shoe',
+    tweak: ({ rig }) => rig?.get('wristL')?.scale.setScalar(1.5),
   },
   // One raised brow and a lick of the chops.
   lick: {
@@ -97,8 +129,8 @@ export const SEQUENCES = {
 };
 
 export async function bake(name) {
-  const [{ CougarModel }, { DEFAULT_COUGAR, DEFAULT_KID }, { KidModel }] = await Promise.all([
-    import('/src/render/cougar-model.ts'), import('/src/cosmetics.ts'), import('/src/render/kid-model.ts'),
+  const [{ CougarModel }, { DEFAULT_COUGAR, DEFAULT_KID }, { KidModel }, THREE] = await Promise.all([
+    import('/src/render/cougar-model.ts'), import('/src/cosmetics.ts'), import('/src/render/kid-model.ts'), import('/node_modules/.vite/deps/three.js'),
   ]);
   const sequence = SEQUENCES[name];
   window.__clock.seed(7 + Object.keys(SEQUENCES).indexOf(name));
@@ -163,13 +195,14 @@ export async function bake(name) {
     const t = Math.max(0, step) / 60;
     if (kid) {
       model.animate(sequence.drive(t));
-      model.act(sequence.act);
+      model.act(sequence.act((x, y, z) => new THREE.Vector3(x, y, z)));
     }
     const { pose, mood } = kid ? {} : sequence.drive(t);
     const face = sequence.face?.(t);
     if (face) model.actor.step = () => face;
     else if (!kid) delete model.actor.step;
     if (!kid) model.animate({ ...pose, time: 20 + step / 60 }, mood);
+    sequence.tweak?.(model);
     if (sequence.eyes) model.painted.paint(sequence.eyes(t), 0, 20 + t);
     if (step < 0 || step % 2) continue;
     const frame = step / 2;

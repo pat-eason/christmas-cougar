@@ -78,7 +78,7 @@ export class Menu {
     this.leaving = false;
     const crumbs = screen.crumbs?.length ? `<p class="menu-crumbs">${screen.crumbs.map((c) => `<span>${c}</span>`).join('')}</p>` : '';
     const showsLogo = layout === 'title' || (layout === 'hub' && !screen.crumbs);
-    const head = showsLogo ? logo(layout === 'title' ? 'min(44rem, 50vw, 92vh)' : 'min(38rem, 46vw, 70vh)')
+    const head = showsLogo ? logo(layout === 'title' ? 'min(44rem, 50cqw, 92cqh)' : 'min(38rem, 46cqw, 70cqh)')
       : `${layout === 'pick' || layout === 'hub' ? '' : snowcap()}${crumbs}<h1 class="cc-heading">${screen.title}</h1>`;
     card.innerHTML = `${head}${screen.subtitle ? `<p class="menu-sub">${screen.subtitle}</p>` : ''}`;
     const scroll = document.createElement('div');

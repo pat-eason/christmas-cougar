@@ -18,16 +18,16 @@ game, **CARD** = title card.
 | 21.25 | GAME | The cougar dives down the chimney; the kid rips off the blanket and jumps out of bed | Ostinato starts |
 | 23.75 | CARD | "Hide." | Timpani |
 | 25.0 | GAME | Kid's view: creeping through the dark house | Footsteps |
-| 27.1 | FEATURE | "Hide in first person" | Thump in, claws out |
-| 27.9 | GAME | Searching a drawer for the key | |
+| 26.25 | FEATURE | "Hide in first person", held for 2.5 s | Thump in, claws out |
+| 28.75 | GAME | Searching a drawer for the key | |
 | 30.0 | GAME | From inside a hiding place, the cougar pads past | Music thins |
 | 33.75 | CARD | "Sneak." | |
 | 35.0 | GAME | A trap goes off; the cougar sees stars | Slip |
 | 37.5 | CARD | "…or be the Cougar." | Brass |
 | 40.0 | GAME | Third person prowl | |
-| 41.7 | FEATURE | "Hunt in third person" | |
-| 42.5 | GAME | Focus sense: scent trails | |
-| 43.75 | GAME | Sprint, pounce and a comic mauling | Scuffle |
+| 41.25 | FEATURE | "Hunt in third person", held for 2.5 s | |
+| 43.75 | GAME | Focus sense: scent trails | |
+| 44.6 | GAME | Sprint, pounce and a comic mauling | Scuffle |
 | 47.9 | FEATURE | "3 homes to haunt" | |
 | 48.75 | GAME | Fast cuts: house, apartments, mansion | |
 | 50.8 | FEATURE | "1 cougar vs 4 kids" | |

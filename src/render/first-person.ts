@@ -101,6 +101,11 @@ export class FirstPerson {
           along: d(-s * 0.15, -0.35 + up * 1.3, 0.9 - up * 0.6), face: d(-s * 0.6, -0.5, 0), pole: d(s, -0.5, 0),
         };
       });
+    } else if (busy === 'hide') {
+      // Hands on the edge of it, easing it apart.
+      const k = ramp(t, 0, 0.18);
+      const open = ramp(t, 0.15, 0.75);
+      both((s) => ({ at: p(s * (0.05 + open * 0.15), -0.12, 0.3), k, along: d(-s * 0.1, 0.7, 0.7), face: d(s * 0.6, 0, 0.8), pole: d(s, -0.5, 0) }));
     } else if (busy === 'shoes') this.lace(t, hands, feet, p, d);
     else if (busy === 'trap') {
       const k = held(t, 0, 1.8, 0.2, 0.18);

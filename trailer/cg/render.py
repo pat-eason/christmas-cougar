@@ -214,7 +214,7 @@ def to_blender(p):
 class Fur:
     """Short strands grown from fixed points on a mesh, so they follow it as it moves."""
 
-    def __init__(self, parts, count, length, holder, trim=None):
+    def __init__(self, parts, count, length, holder, trim=None, fine=1.0):
         rng = np.random.default_rng(5)
         tris, areas, owners = [], [], []
         for part in parts:
@@ -270,7 +270,7 @@ class Fur:
             shade[:, k, :3] = np.clip(tint * gain, 0, 1)
         col.data.foreach_set("color", shade.ravel())
         radius = curves.attributes.new("radius", "FLOAT", "POINT")
-        radius.data.foreach_set("value", np.tile(np.array([0.0017, 0.0011, 0.0002], dtype=np.float32), count))
+        radius.data.foreach_set("value", np.tile(np.array([0.0017, 0.0011, 0.0002], dtype=np.float32) * fine, count))
         curves.materials.append(material("furStrand", rough=0.55, attribute="col", sheen=0.2))
         self.curves = curves
         self.obj = link(bpy.data.objects.new("fur", curves))
@@ -319,7 +319,7 @@ class Part:
 
 
 class Cougar:
-    def __init__(self, name, eye_glow=0.35, fur=60000, length=0.028):
+    def __init__(self, name, eye_glow=0.35, fur=60000, length=0.028, fine=1.0):
         folder = os.path.join(CACHE, "cg", name)
         with open(os.path.join(folder, "meshes.json")) as f:
             self.meta = json.load(f)
@@ -375,7 +375,7 @@ class Cougar:
         body = max(self.parts, key=lambda p: p.count).info["texture"]
         coat = [p for p in self.parts if p.info["texture"] == body or p.info["role"] in ("pad", "jaw")]
         self.roles = np.array([p.info["role"] for p in self.parts])
-        self.fur = Fur(coat, fur, length, self.holder, self.trim) if fur else None
+        self.fur = Fur(coat, fur, length, self.holder, self.trim, fine) if fur else None
         self.set(0)
 
     def trim(self, roots, colours, ids):
@@ -430,6 +430,17 @@ class Cougar:
             self.eye_node.image = current
         if self.fur:
             self.fur.update(f)
+
+    def refine(self, keep=()):
+        """Welds the seams the game needs and rounds off its polygons, for close-ups."""
+        for part, obj in zip(self.parts, self.objects):
+            if part is self.parts[self.meta["eyeMesh"]]:
+                continue
+            obj.modifiers.new("weld", "WELD").merge_threshold = 0.0004
+            if part.info["texture"] in keep:
+                continue
+            sub = obj.modifiers.new("smooth", "SUBSURF")
+            sub.levels = sub.render_levels = 1 if DRAFT else 2
 
     def eye_centre(self):
         p = self.parts[self.meta["eyeMesh"]].frame(0)
@@ -915,35 +926,167 @@ def lick():
     return update
 
 
-def cover():
-    """The picture on the box: two metres of cat, one metre of child."""
+PROPS = {}
+
+
+def prop(name, at, turn=0.0, scale=1.0, tip=(0.0, 0.0)):
+    """A piece of the game's furniture, wearing the game's own painted textures."""
+    if not PROPS or name not in bpy.data.objects:
+        PROPS.clear()
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, "public/models/props.glb"))
+        for o in set(bpy.data.objects) - before:
+            PROPS[o.name] = o
+            o.hide_render = True
+        for mat in [m for m in bpy.data.materials if m.name in {s.material.name for o in PROPS.values() if o.type == "MESH" for s in o.material_slots if s.material}]:
+            key = mat.name
+            path = os.path.join(CACHE, "tex", key + ".png")
+            shiny = {"gloss": 0.18, "metal": 0.25, "oak": 0.42, "leather": 0.4, "candy": 0.25, "white": 0.5}.get(key, 0.8)
+            made = material("prop_" + key, rough=shiny, image=bpy.data.images.load(path) if os.path.exists(path) else None, attribute="Color",
+                            strength=9.0 if key == "glow" else 0.0, sheen=0.3 if key in {"fabric", "knit", "fur"} else 0.0)
+            mat.user_remap(made)
+    source = PROPS[name]
+    obj = link(source.copy())
+    obj.hide_render = False
+    obj.location = at
+    obj.rotation_mode = "XYZ"
+    obj.rotation_euler = (tip[0], tip[1], turn)
+    obj.scale = (scale,) * 3
+    return obj
+
+
+def parlour(seed=3):
+    """The living room at the worst possible moment."""
+    rng = random.Random(seed)
+    wall = material("wall", rough=0.85, image=game_texture("wallpaperBlue"))
+    floor = material("floor", hexc(0xd9b48a), rough=0.32, image=game_texture("parquet"))
+    trim = material("trim", hexc(0xe6d3b4), rough=0.5)
+    panel = material("panel", hexc(0x8a4e38), rough=0.5, image=game_texture("panel"))
+    mesh_object("floor", [(-7, -6, 0), (7, -6, 0), (7, 4, 0), (-7, 4, 0)], [(0, 1, 2, 3)], floor, False, [(0, 0), (8, 0), (8, 6), (0, 6)])
+    mesh_object("back", [(-7, 4, 0), (7, 4, 0), (7, 4, 14), (-7, 4, 14)], [(0, 1, 2, 3)], wall, False, [(0, 0), (9, 0), (9, 9.3), (0, 9.3)])
+    for x, sx in ((-4.2, 1), (4.2, -1)):
+        quad = [(x, -6, 0), (x, 4, 0), (x, 4, 14), (x, -6, 14)]
+        mesh_object("side", quad, [(0, 1, 2, 3)], wall, False, [(0, 0), (6, 0), (6, 9.3), (0, 9.3)])
+    box((0, 3.95, 0.5), (14, 0.08, 1.0), panel)
+    box((0, 3.92, 1.03), (14, 0.14, 0.07), trim, 0.02)
+    box((0, 3.92, 0.09), (14, 0.12, 0.18), trim, 0.02)
+    prop("rug", (0.1, 0.4, 0.01), 0.12, 1.7)
+    return rng
+
+
+def cover(cut=False):
+    """The picture on the box. See art/box/README.md for what it is copying."""
     scene = bpy.context.scene
-    scene.render.resolution_x, scene.render.resolution_y = 1500, 2100
-    sky(top=0x0a1238, horizon=0x3a4fae)
-    rooftop()
-    at = Vector((5.0, 62, 29))
-    moon(at, 13)
-    halo(at + Vector((0, 2, 0)), 40, hexc(0x9fb4ff), 0.7, (-0.05, -1, -0.45))
-    light("SUN", (3, 8, 7), 4.5, hexc(0xaec4ff), target=(0, 0, 1))
-    light("AREA", (2.6, -3.4, 3.2), 170, hexc(0xffd9a8), 2.2, target=(0, 0, 1.4))
-    light("AREA", (-3.2, -2.4, 0.6), 80, hexc(0xff7a45), 1.4, target=(0, 0, 1.2))
-    light("AREA", (-2.5, 2.5, 3.6), 160, hexc(0x7f9bff), 1.2, target=(0, 0.2, 1.6))
-    flakes = Snow(1300, (-6, -6, -2), (6, 6, 7), 0.017, wind=1.6, fall=0.9, seed=4)
-    cat = Cougar("coverCat", eye_glow=1.0, fur=110000)
-    cat.place((0.34, 1.75, 1.2), heading=math.pi - 0.12, scale=1.95)
-    cat.holder.rotation_euler = (-0.36, 0.1, math.pi - 0.12)
-    kid = Cougar("coverKid", eye_glow=0.25, fur=0)
-    kid.place((-0.22, -1.75, 0.02), heading=math.pi + 0.2, scale=1.12)
-    cam = camera(42, focus=4.6, fstop=7.0)
+    scene.render.resolution_x, scene.render.resolution_y = (660, 930) if DRAFT else (1560, 2196)
+    if "--fine" in FLAGS:
+        scene.render.engine = "CYCLES"
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+        prefs.compute_device_type = "METAL"
+        prefs.get_devices()
+        for device in prefs.devices:
+            device.use = True
+        scene.cycles.device = "GPU"
+        scene.cycles.samples = 24 if DRAFT else 32 if cut else 64
+        scene.cycles.use_denoising = True
+    world = bpy.data.worlds.new("night")
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs[0].default_value = hexc(0x2a3570)
+    world.node_tree.nodes["Background"].inputs[1].default_value = 0.15
+    scene.world = world
+    parlour()
+    prop("fireplace", (0.15, 3.62, 0), 0, 1.35)
+    prop("garland", (0.15, 3.2, 2.05), 0, 1.35)
+    prop("tree", (-2.5, 2.3, 0), 0.4, 1.5, tip=(0.05, 0.16))
+    prop("presents", (-1.9, 1.0, 0), 0.5, 1.3)
+    prop("armchair", (2.75, 1.9, 0), -0.6, 1.3)
+    prop("floorLamp", (2.9, 3.0, 0), 0, 1.35)
+
+    scene.view_settings.view_transform = "Khronos PBR Neutral"
+    scene.view_settings.look = "None"
+    warm, cold = hexc(0xff8a3c), hexc(0x5f7dff)
+    light("AREA", (0.15, 2.9, 0.9), 520, warm, 1.4, target=(0, -1, 1.2))
+    # Key from high on the right, cold rim from the window side, warm rim from the fire side.
+    light("AREA", (1.9, -3.7, 3.7), 190, hexc(0xfff0dc), 1.6, target=(-0.1, -0.8, 1.3))
+    light("AREA", (-3.2, -0.2, 2.8), 520, cold, 1.3, target=(0, -0.6, 1.3))
+    light("AREA", (3.3, 1.0, 3.2), 620, hexc(0xff9440), 1.0, target=(0.2, -0.4, 1.8))
+    light("AREA", (-0.5, -4.4, 0.5), 22, hexc(0x9fb4ff), 2.0, target=(-0.2, -1, 1.2))
+
+    cat = Cougar("coverCat", eye_glow=0.9, fur=0 if "--bare" in FLAGS else 620000, length=0.015, fine=0.42)
+    cat.place((0.06, 0.5, 0.3), heading=math.pi, scale=2.05)
+    cat.holder.rotation_euler = (-0.02, 0.0, math.pi + 0.1)
+    kid = Cougar("coverKid", eye_glow=0.2, fur=0)
+    kid.place((-0.4, -1.86, 0.06), heading=math.pi - 0.2, scale=1.0)
+    # The hat is separate cones that only just touch, so rounding them would part them.
+    cat.refine(keep=("tex_3",))
+    kid.refine()
+    cam = camera(19.8, focus=2.2, fstop=11.0)
+    cam.data.shift_y = 0.085
+
+    # The fire it came through, and what is left of the hearth.
+    rng = random.Random(8)
+    fire = bpy.data.materials.new("fire")
+    fire.use_nodes = True
+    tree = fire.node_tree
+    tree.nodes.remove(tree.nodes["Principled BSDF"])
+    fire.surface_render_method = "BLENDED"
+    grad = tree.nodes.new("ShaderNodeAttribute")
+    grad.attribute_name = "heat"
+    glow = tree.nodes.new("ShaderNodeEmission")
+    glow.inputs[1].default_value = 1.5
+    ramp = tree.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = hexc(0xe81c00), hexc(0xffc81e)
+    ramp.color_ramp.elements.new(0.45).color = hexc(0xff6a00)
+    clear = tree.nodes.new("ShaderNodeBsdfTransparent")
+    mix = tree.nodes.new("ShaderNodeMixShader")
+    tree.links.new(grad.outputs["Fac"], ramp.inputs[0])
+    tree.links.new(ramp.outputs[0], glow.inputs[0])
+    tree.links.new(grad.outputs["Alpha"], mix.inputs[0])
+    tree.links.new(clear.outputs[0], mix.inputs[1])
+    tree.links.new(glow.outputs[0], mix.inputs[2])
+    tree.links.new(mix.outputs[0], tree.nodes["Material Output"].inputs["Surface"])
+    for i in range(30):
+        # Licks of flame: ribbons that taper, curl and thin out towards the tip.
+        x, y, tall = 0.15 + rng.uniform(-0.62, 0.62), 3.25 - rng.uniform(0, 0.75), rng.uniform(0.6, 1.75)
+        wide, bend, phase = rng.uniform(0.1, 0.24), rng.uniform(-0.35, 0.35), rng.uniform(0, 6)
+        verts, faces, heat = [], [], []
+        for k in range(17):
+            v = k / 16
+            w = wide * (math.sin(math.pi * min(1, v * 0.8 + 0.2)) ** 0.8) * (1 - v * 0.6) * (0 if k == 16 else 1)
+            cx = x + bend * v * v + math.sin(v * 7 + phase) * 0.09 * v
+            for side in (-1, 0, 1):
+                verts.append((cx + side * w, y - v * v * 0.5, 0.15 + tall * v))
+                hot = max(0.0, (1 - v * 1.1)) * (1 if side == 0 else 0.45)
+                heat.append((hot, hot, hot, (1.0 if side == 0 else 0.12) * (1 - v) ** 0.5))
+        for k in range(16):
+            for j in (0, 1):
+                q = k * 3 + j
+                faces.append((q, q + 1, q + 4, q + 3))
+        lick_ = mesh_object("flame", verts, faces, fire)
+        attr = lick_.data.attributes.new("heat", "FLOAT_COLOR", "POINT")
+        attr.data.foreach_set("color", [c for h in heat for c in h])
+        lick_.visible_shadow = False
+    brick = material("loose", hexc(0x9c3f2c), rough=0.85, bump=(30, 0.5))
+    ember = material("ember", hexc(0xff7a20), emit=hexc(0xff6a10), strength=2.2)
+    for x, y, z, big in ((-1.15, -1.3, 2.35, 1.0), (1.15, -1.7, 0.62, 1.0), (1.45, 0.2, 1.0, 1.2), (-1.5, 0.6, 1.5, 1.1), (1.0, 1.6, 0.5, 1.2), (-0.75, 1.9, 0.5, 1.1),
+                         (1.7, 1.3, 2.9, 1.2), (-1.2, 1.9, 2.7, 1.2), (0.75, 2.3, 0.25, 1.2), (-0.35, 2.2, 0.15, 1.0), (1.35, -0.6, 0.12, 1.0), (1.85, 0.5, 1.75, 1.0)):
+        b = box((x, y, z), (0.24 * big, 0.12 * big, 0.09 * big), brick, 0.012)
+        b.rotation_euler = [rng.uniform(0, 6) for _ in range(3)]
+    for i in range(170):
+        sphere((rng.uniform(-2.2, 2.4), rng.uniform(-2.2, 2.8), rng.uniform(0.1, 3.6)), rng.uniform(0.004, 0.013), ember, 2).visible_shadow = False
 
     def update(t, f):
-        cam.location = Vector((0.05, -7.1, 0.85))
-        aim(cam, Vector((0.0, 0, 2.3)), roll=0.05)
-        cam.data.dof.focus_distance = 6.4
-        flakes.update(t + 5)
+        cam.location = Vector((0.1, -3.6, 0.8))
+        aim(cam, Vector((0.06, 0, 1.95)), roll=-0.1)
+        cam.data.dof.focus_distance = 2.3
         cat.set(0)
         kid.set(0)
 
+    if cut:
+        # Just the cougar on clear film, so its hat and claws can hang in front of the logo.
+        scene.render.film_transparent = True
+        for o in bpy.data.objects:
+            if o.type == "MESH" and o not in cat.objects:
+                o.visible_camera = False
     return update
 
 
@@ -1554,5 +1697,6 @@ run("roar", 3.9, roar)
 run("logo", 4.0, logo)
 run("lick", 2.2, lick)
 run("cover", 0.04, cover)
+run("coverCut", 0.04, lambda: cover(cut=True))
 still("markWords", (1, 1), 1800, 1000, lambda cam, ratio: None, "words")
 still("markCat", (36, 2.5), 1800, 1000, lambda cam, ratio: None, "cat")

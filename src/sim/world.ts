@@ -183,7 +183,7 @@ function insideLock(world: World, door: DoorSlot, a: Actor): boolean {
 export type Target =
   | { type: 'door'; id: number; label: string; use?: string }
   | { type: 'switch'; id: number; label: string; use?: string }
-  | { type: 'furniture'; id: number; label: string; use?: string }
+  | { type: 'furniture'; id: number; label: string; use?: string; hold?: 'interact' | 'use' }
   | { type: 'vault'; id: number; label: string; use?: string }
   | { type: 'vent'; id: number; label: string; use?: string }
   | { type: 'key'; id: number; label: string; use?: string }
@@ -293,10 +293,10 @@ function furnitureTarget(world: World, actor: Kid | Cougar, p: Furniture): Targe
   }
   const unsearched = p.spec.search && !actor.searched.has(p.id);
   if (unsearched) {
-    return { type: 'furniture', id: p.id, label: `Search ${p.spec.label}`, use: p.spec.hide ? 'Hide' : undefined };
+    return { type: 'furniture', id: p.id, label: `Search ${p.spec.label}`, use: p.spec.hide ? 'Hold to hide' : undefined, hold: p.spec.hide ? 'use' : undefined };
   }
   if (p.spec.hide) {
-    return { type: 'furniture', id: p.id, label: `Hide ${p.spec.hide === 'in' ? 'in' : 'under'} the ${p.spec.label}`, use: 'Hide' };
+    return { type: 'furniture', id: p.id, label: `Hold to hide ${where(p)}`, hold: 'interact' };
   }
   return null;
 }
@@ -377,7 +377,9 @@ function stepKid(world: World, kid: Kid, input: InputCommand): void {
   if (kid.busy) {
     kid.speed = 0;
     recover(kid, 1);
-    if (moving && kid.busy.type !== 'vault') kid.busy = null;
+    // Hiding lasts as long as the button is held; anything else, until you walk off.
+    const stop = kid.busy.type === 'hide' ? !input.held : moving && kid.busy.type !== 'vault';
+    if (stop) kid.busy = null;
     else {
       kid.busy.t += DT;
       if (kid.busy.type === 'search' && Math.floor(kid.busy.t / 0.55) !== Math.floor((kid.busy.t - DT) / 0.55)) {
@@ -498,7 +500,7 @@ function kidInteract(world: World, kid: Kid): void {
     } else if (p.spec.search && !kid.searched.has(p.id)) {
       kid.busy = { type: 'search', t: 0, dur: 1.4, target: p.id, label: `Searching the ${p.spec.label}` };
     } else if (p.spec.hide) {
-      enterHiding(world, kid, p);
+      startHiding(world, kid, p, false);
     }
   } else if (t.type === 'door') {
     kidDoor(world, kid, world.map.doors[t.id]);
@@ -517,14 +519,14 @@ function kidUse(world: World, kid: Kid): void {
     emit(world, kid, 'switch', NOISE.switch, kid.id);
     say(world, kid.id, state.locked ? 'Latched.' : 'Unlatched.');
   } else if (t?.type === 'furniture' && world.map.furniture[t.id].spec.hide) {
-    enterHiding(world, kid, world.map.furniture[t.id]);
+    startHiding(world, kid, world.map.furniture[t.id], true);
   } else if (kid.shoesFound && !kid.shoesOn) {
     startShoes(kid);
   }
 }
 
 function startShoes(kid: Kid): void {
-  kid.busy = { type: 'shoes', t: 0, dur: 3.2, target: 0, label: 'Lacing up your shoes' };
+  kid.busy = { type: 'shoes', t: 0, dur: 3.2, target: 0, label: 'Lacing up your shoes', use: true };
 }
 
 function kidDoor(world: World, kid: Kid, d: DoorSlot): void {
@@ -601,6 +603,8 @@ function finishKidAction(world: World, kid: Kid): void {
       }
     }
     world.loot.set(busy.target, keep);
+  } else if (busy.type === 'hide') {
+    enterHiding(world, kid, world.map.furniture[busy.target]);
   } else if (busy.type === 'shoes') {
     kid.shoesOn = true;
     say(world, kid.id, 'Shoes on! Now get out.');
@@ -643,11 +647,22 @@ function placeTrap(world: World, kid: Kid, recipeIndex: number): void {
   say(world, kid.id, `${RECIPES[kind].name} set.`);
 }
 
+const occupied = (world: World, kid: Kid, p: Furniture) => {
+  const taken = world.kids.some((k) => k !== kid && k.status === 'hidden' && k.hideSpot === p.id);
+  if (taken) say(world, kid.id, 'Occupied! Find your own.');
+  return taken;
+};
+
+const where = (p: Furniture) => `${p.spec.hide === 'in' ? 'in' : 'under'} the ${p.spec.label}`;
+
+function startHiding(world: World, kid: Kid, p: Furniture, use: boolean): void {
+  if (occupied(world, kid, p)) return;
+  kid.busy = { type: 'hide', t: 0, dur: KID.hideTime, target: p.id, label: `Hiding ${where(p)}`, use };
+}
+
 function enterHiding(world: World, kid: Kid, p: Furniture): void {
-  if (world.kids.some((k) => k !== kid && k.status === 'hidden' && k.hideSpot === p.id)) {
-    say(world, kid.id, 'Occupied! Find your own.');
-    return;
-  }
+  // Somebody may have got there first.
+  if (occupied(world, kid, p)) return;
   kid.returnPos = { x: kid.x, z: kid.z };
   kid.hideSpot = p.id;
   kid.status = 'hidden';

@@ -24,7 +24,7 @@ const ready = async () => {
 try {
   await browser.goto(server.url);
   await ready();
-  await browser.eval(`(() => { const k = Object.keys(localStorage)[0] ?? 'christmas-cougar'; const s = window.cc.save; s.storySeen = true; s.settings.resolution = '1080'; localStorage.setItem(k, JSON.stringify(s)); })()`);
+  await browser.eval(`(() => { const k = Object.keys(localStorage)[0] ?? 'christmas-cougar'; const s = window.cc.save; s.storySeen = true; s.settings.resolution = '1080'; s.settings.screen = '16:9'; localStorage.setItem(k, JSON.stringify(s)); })()`);
   await browser.goto(server.url);
   await ready();
   // Hold the blinking prompt lit.

@@ -74,7 +74,7 @@
 .bf .cc-loading__bar { width: 100%; margin: 0 0 0.4rem; }
 .bf .cc-loading__tip { max-width: none; text-align: left; }
 .bf > .bf-go { position: absolute; left: 30%; bottom: 11.2rem; translate: -50% 0; animation: bf-in 0.3s ease-out both; z-index: 1; }
-@media (max-aspect-ratio: 4/3) {
+@container stage (max-aspect-ratio: 4/3) {
   .cc-loading.bf { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; padding: 1.4rem; }
   .bf-foot { grid-template-columns: auto minmax(0, 1fr); }
   .bf .cc-loading__tip { display: none; }

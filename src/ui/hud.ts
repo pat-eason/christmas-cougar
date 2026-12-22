@@ -5,7 +5,7 @@ import { KID, LOUD_NOISE } from '../sim/config';
 import { COMPONENT_NAMES, RECIPES, SOURCE_COUGAR, TRAP_KINDS, type Busy, type Component, type Noise, type World } from '../sim/types';
 import { findTarget, forward, hearing } from '../sim/world';
 import {
-  glyph, hints, meter, mascot, naughtyList, noiseMarker, objective, prompt, recipe, ring, slot, tag, timer, toast,
+  glyph, hints, meter, mascot, naughtyList, noiseMarker, objective, prompt, recipe, slot, tag, timer, toast,
   type Control, type IconName, type KidState, type MeterKind,
 } from './kit/kit';
 
@@ -14,8 +14,9 @@ const NOISE_WORDS: Partial<Record<Noise['kind'], string>> = {
   cuckoo: 'cuckoo!', jingle: 'jingling', decoy: 'racket', unlock: 'key', breath: 'breathing', search: 'rummaging', vent: 'vent',
 };
 
-const BUSY_ICONS: Record<Busy['type'], IconName> = {
-  search: 'search', shoes: 'shoe', trap: 'tape', unlock: 'key', break: 'claw', vault: 'run', sniff: 'nose',
+/** The button that began each of these, so its prompt can stay up and fill. */
+const BUSY_CONTROLS: Record<Busy['type'], Control> = {
+  search: 'interact', hide: 'interact', shoes: 'use', trap: 'primary', unlock: 'interact', break: 'interact', vault: 'interact', sniff: 'interact',
 };
 
 interface Marker {
@@ -31,7 +32,7 @@ interface Gauge {
   icon?: IconName;
 }
 
-const ZONES = ['vignette', 'markers', 'objectives', 'clock', 'feed', 'banner', 'comic', 'progress', 'prompt', 'gauges', 'inventory', 'crosshair', 'blind', 'help'] as const;
+const ZONES = ['vignette', 'markers', 'objectives', 'clock', 'feed', 'banner', 'comic', 'prompt', 'gauges', 'inventory', 'crosshair', 'blind', 'help'] as const;
 type Zone = (typeof ZONES)[number];
 
 export class Hud {
@@ -128,7 +129,7 @@ export class Hud {
       : world.phase === 'headstart' ? timer('Headstart', String(Math.ceil(world.headstart)))
         : timer('The hunt', clock(world.time), true));
 
-    const prompts: [Control, string, boolean?][] = [];
+    const prompts: [Control, string, boolean?, ('hold' | 'busy')?][] = [];
     let banner = '';
     let inventory = '';
     let objectives = '';
@@ -159,8 +160,9 @@ export class Hud {
       } else if (kid.status === 'active' && !busy) {
         const t = findTarget(world, kid);
         if (t) {
-          prompts.push(['interact', t.label, true]);
-          if (t.use) prompts.push(['use', t.use]);
+          const hold = 'hold' in t ? t.hold : undefined;
+          prompts.push(['interact', t.label, true, hold === 'interact' ? 'hold' : undefined]);
+          if (t.use) prompts.push(['use', t.use, false, hold === 'use' ? 'hold' : undefined]);
         }
         if (kid.shoesFound && !kid.shoesOn) prompts.push(['use', 'Put your shoes on', !t]);
         else if (elevator(kid.floor, kid.x, kid.z)) prompts.push(['use', 'Next floor']);
@@ -210,17 +212,16 @@ export class Hud {
       if (cougar.slow > 0) gauges.push({ kind: 'bad', label: 'Sore paws', value: cougar.slow / 6, icon: 'claw' });
     }
 
-    this.set('prompt', prompts.length ? `<div class="cc-prompts">${prompts.map(([c, text, hot]) => prompt(c, device, text, hot)).join('')}</div>` : '');
+    if (busy) prompts.push([busy.use ? 'use' : BUSY_CONTROLS[busy.type], busy.label, false, 'busy']);
+    this.set('prompt', prompts.length ? `<div class="cc-prompts">${prompts.map(([c, text, hot, surround]) => prompt(c, device, text, hot, surround)).join('')}</div>` : '');
+    // Set apart from the markup, so the prompt stays put while its surround fills.
+    this.el.prompt.style.setProperty('--p', busy ? Math.min(1, busy.t / busy.dur).toFixed(3) : '0');
     this.set('banner', cinematic || !banner ? '' : `<div class="cc-banner">${banner}</div>`);
     this.set('inventory', inventory);
     this.set('objectives', objectives);
     this.meters(gauges);
     this.el.vignette.className = vignette.join(' ');
     this.el.crosshair.style.display = kid?.status === 'active' ? '' : 'none';
-
-    // Keep the dial in place while it fills.
-    this.set('progress', busy ? ring(0, BUSY_ICONS[busy.type], busy.label) : '');
-    if (busy) this.el.progress.querySelector<HTMLElement>('.cc-ring')!.style.setProperty('--p', String(Math.min(1, busy.t / busy.dur)));
 
     // The cougar waits out the headstart with its eyes shut.
     const blind = !kid && world.phase === 'headstart';

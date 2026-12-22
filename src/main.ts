@@ -25,6 +25,7 @@ import { glyph, naughtyList, prompt, swatch, type Control, type Device } from '.
 import { applyTheme, fontsReady } from './ui/kit/theme';
 import { Loading } from './ui/loading';
 import { mapGallery, preloadMaps } from './ui/maps';
+import { ASPECTS, Stage } from './ui/stage';
 import { Menu, type Item } from './ui/menu';
 import { PadTest } from './ui/pad-test';
 
@@ -53,6 +54,7 @@ const pipeline = new Pipeline(canvas);
 const input = new Input(canvas);
 const audio = new Audio();
 const showcase = new Showcase();
+const stage = new Stage(document.querySelector('#screen')!, document.querySelector('#stage')!);
 const menu = new Menu(document.querySelector('#menu')!, (kind) => audio.menu(kind), () => input.device);
 const loading = new Loading(document.querySelector('#loading')!);
 const hud = new Hud(document.querySelector('#hud')!);
@@ -71,6 +73,8 @@ let chosen: Side | null = null;
 let picking = false;
 let story: { show: Story; t: number; cue: number; after: () => void } | null = null;
 
+stage.onfit = (ratio, width, height) => pipeline.setScreen(ratio, width, height);
+stage.setAspect(save.settings.screen);
 pipeline.setResolution(save.settings.resolution);
 audio.setVolume(save.settings.volume);
 for (const type of ['keydown', 'pointerdown'] as const) window.addEventListener(type, () => audio.unlock());
@@ -194,7 +198,7 @@ function pickSide(first: Side = save.practice.side ?? 'kid'): void {
     focus: (i) => (chosen = sides[i]),
     live: (card) => {
       const { x, y } = showcase.above(chosen ?? 'kid');
-      card.querySelector<HTMLElement>('.pick-mark')!.style.transform = `translate(${(x * innerWidth).toFixed(1)}px, ${(y * innerHeight).toFixed(1)}px)`;
+      card.querySelector<HTMLElement>('.pick-mark')!.style.transform = `translate(${(x * stage.size.width).toFixed(1)}px, ${(y * stage.size.height).toFixed(1)}px)`;
     },
   }, sides.indexOf(first));
 }
@@ -299,6 +303,7 @@ function settings(back: () => void, focus = 0): void {
   const again = (row: number) => () => settings(back, row);
   const front = !match;
   const apply = () => {
+    stage.setAspect(s.screen);
     pipeline.setResolution(s.resolution);
     audio.setVolume(s.volume);
     persist();
@@ -310,6 +315,13 @@ function settings(back: () => void, focus = 0): void {
     back,
     items: [
       {
+        type: 'choice', label: 'Aspect ratio', value: () => ASPECTS.find((a) => a.id === s.screen)?.name ?? ASPECTS[0].name,
+        change: (d) => {
+          s.screen = ASPECTS[cycle(ASPECTS.findIndex((a) => a.id === s.screen), d, ASPECTS.length)].id;
+          apply();
+        },
+      },
+      {
         type: 'choice', label: 'Resolution', value: () => RESOLUTIONS.find((r) => r.id === s.resolution)?.name ?? '448p (classic)',
         change: (d) => {
           s.resolution = RESOLUTIONS[cycle(RESOLUTIONS.findIndex((r) => r.id === s.resolution), d, RESOLUTIONS.length)].id;
@@ -320,9 +332,9 @@ function settings(back: () => void, focus = 0): void {
       { type: 'choice', label: 'Look sensitivity', value: () => s.sensitivity.toFixed(1), change: (d) => { s.sensitivity = Math.max(0.4, Math.min(2.4, s.sensitivity + d * 0.2)); apply(); } },
       { type: 'choice', label: 'Invert look', value: () => (s.invertY ? 'On' : 'Off'), change: () => { s.invertY = !s.invertY; apply(); } },
       { type: 'choice', label: 'Volume', value: () => `${Math.round(s.volume * 100)}%`, change: (d) => { s.volume = Math.max(0, Math.min(1, s.volume + d * 0.1)); apply(); } },
-      { type: 'button', label: 'Test controller', select: () => testPad(again(5)) },
-      { type: 'button', label: 'How to play', select: () => howTo(again(6)) },
-      ...(front ? [{ type: 'button', label: 'Watch the story', select: () => watchStory(() => { outside(); settings(back, 7); }) } as Item] : []),
+      { type: 'button', label: 'Test controller', select: () => testPad(again(6)) },
+      { type: 'button', label: 'How to play', select: () => howTo(again(7)) },
+      ...(front ? [{ type: 'button', label: 'Watch the story', select: () => watchStory(() => { outside(); settings(back, 8); }) } as Item] : []),
       { type: 'button', label: 'Back', select: back },
     ],
   }, focus);
@@ -357,7 +369,7 @@ function howTo(back: () => void): void {
       <table class="cc-table"><thead><tr><th></th><th>Keys</th><th>Xbox</th><th>PS5</th></tr></thead><tbody>
       ${row('Move', 'move')}${row('Look', 'look')}${row('Sneak', 'sneak')}${row('Run (kid)', 'run')}
       ${row('Sprint (kid)', 'sprint')}${row('Sprint (cougar)', 'dash')}${row('Search, open, maul', 'interact')}
-      ${row('Hide, shoes, lift', 'use')}${row('Hold breath', 'breath')}${row('Choose a trap', 'cycle')}
+      ${row('Hide (hold), shoes, lift', 'use')}${row('Hold breath', 'breath')}${row('Choose a trap', 'cycle')}
       ${row('Set the trap', 'primary')}${row('Pounce', 'pounce')}${row('Sense', 'focus')}${row('Pause', 'pause')}
       </tbody></table>`,
     layout: 'panel',

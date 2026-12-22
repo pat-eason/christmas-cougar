@@ -214,6 +214,7 @@ export class Input {
         ? this.hit('KeyG', 'Mouse0') || this.padPressed(B.rb)
         : this.hit('Mouse0', 'Space') || this.padPressed(B.rt) || this.padPressed(B.rb),
       use: this.hit('KeyF') || this.padPressed(B.x),
+      held: this.held('KeyE', 'KeyF') || !!this.padNow[B.a] || !!this.padNow[B.x],
       cycle: this.hit('KeyQ') || this.padPressed(B.left) ? -1 : this.hit('KeyR') || this.padPressed(B.right) || this.padPressed(B.y) ? 1 : 0,
       focus: !kid && (this.mouseDown.has(2) || this.held('KeyV') || !!this.padNow[B.lt]),
       holdBreath: kid && (this.mouseDown.has(2) || this.held('KeyV') || !!this.padNow[B.rt] || !!this.padNow[B.lt]),

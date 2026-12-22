@@ -31,8 +31,10 @@ export function swatch(color: string): string {
   return `<span class="cc-swatch" style="background:${color}"></span>`;
 }
 
-export function prompt(control: Control, device: Device, text: string, hot = false): string {
-  return `<span class="cc-prompt${hot ? ' cc-prompt--hot' : ''}">${glyph(control, device)}<span>${text}</span></span>`;
+/** `surround` puts a track round the edge which fills as `--p` goes from 0 to 1, for anything that takes time. */
+export function prompt(control: Control, device: Device, text: string, hot = false, surround: 'hold' | 'busy' | null = null): string {
+  const track = surround ? '<svg class="cc-prompt__track" aria-hidden="true"><rect width="100%" height="100%"/><rect width="100%" height="100%" pathLength="1"/></svg>' : '';
+  return `<span class="cc-prompt${hot ? ' cc-prompt--hot' : ''}${surround ? ` cc-prompt--${surround}` : ''}">${track}${glyph(control, device)}<span>${text}</span></span>`;
 }
 
 export function hints(list: [Control, string][], device: Device): string {
@@ -49,10 +51,6 @@ export function meter(kind: MeterKind, label: string, value: number, iconName: I
 }
 
 /** A dial that fills while something is being done. */
-export function ring(value: number, iconName: IconName, label: string): string {
-  return `<div class="cc-ring" style="--p:${Math.max(0, Math.min(1, value)).toFixed(3)}"><span class="cc-ring__dial"><span>${icon(iconName)}</span></span><span>${label}</span></div>`;
-}
-
 export function objective(text: string, done: boolean, iconName: IconName): string {
   return `<div class="cc-objective${done ? ' is-done' : ''}"><span class="cc-objective__box">${icon(done ? 'check' : iconName)}</span><span class="cc-objective__text">${text}</span></div>`;
 }

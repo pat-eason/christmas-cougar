@@ -19,6 +19,8 @@ export const KID = {
   breathRegen: 2.5,
   eyeStand: 1.3,
   eyeSneak: 0.8,
+  /** Seconds of holding the button to get into a hiding place. */
+  hideTime: 0.8,
 };
 
 export const COUGAR = {

@@ -365,12 +365,12 @@ const CARDS = {
     plain('…or be the', W / 2, H * 0.34, 110, CREAM, { alpha: ease(local / 12) });
     if (local >= 20) candy('COUGAR.', W / 2, H * 0.6, 300, { scale: 1 + (1 - ease((local - 20) / 9)) * 1.1 });
   },
-  first: (local) => sting(local, 50, { kicker: 'PLAY AS A KID', title: 'HIDE IN FIRST PERSON', detail: 'Find your shoes. Find the key. Hold your breath.', hue: ['#0f2a78', '#2f73d8', 'rgba(255,255,255,0.1)'] }),
-  hunt: (local) => sting(local, 50, {
+  first: (local, length) => sting(local, length, { kicker: 'PLAY AS A KID', title: 'HIDE IN FIRST PERSON', detail: 'Find your shoes. Find the key. Hold your breath.', hue: ['#0f2a78', '#2f73d8', 'rgba(255,255,255,0.1)'] }),
+  hunt: (local, length) => sting(local, length, {
     kicker: 'PLAY AS THE COUGAR', title: 'HUNT IN THIRD PERSON', detail: 'Stalk. Sniff. Pounce.', hue: ['#5a0c1c', '#d8342f', 'rgba(255,220,150,0.13)'],
     art: (t) => [[250, 210, 1.5], [430, 130, 1.1], [1560, 930, 1.3], [1740, 850, 1.6]].forEach(([x, y, s], i) => t > 6 + i * 4 && paw(x, y, s, CREAM)),
   }),
-  maps: (local) => sting(local, 50, {
+  maps: (local, length) => sting(local, length, {
     kicker: 'NOWHERE IS SAFE', title: '3 HOMES TO HAUNT', detail: 'The house. The apartments. The mansion.', hue: ['#2a0f58', '#7a3fd0', 'rgba(255,255,255,0.09)'],
     art: (t) => {
       const up = (i) => (1 - back((t - 6 - i * 3) / 9)) * 340;
@@ -379,7 +379,7 @@ const CARDS = {
       home(1560, H + up(2), 430, 170, 100, 3, NAVY);
     },
   }),
-  play: (local) => sting(local, 50, { kicker: 'EVERYONE GETS A TURN', title: '1 COUGAR VS 4 KIDS', detail: 'Practise solo, or play live on your local network', hue: ['#0b4a2c', '#27a85a', 'rgba(255,255,255,0.11)'] }),
+  play: (local, length) => sting(local, length, { kicker: 'EVERYONE GETS A TURN', title: '1 COUGAR VS 4 KIDS', detail: 'Practise solo, or play live on your local network', hue: ['#0b4a2c', '#27a85a', 'rgba(255,255,255,0.11)'] }),
   made(local) {
     night(local, '#4a1636', 77);
     claws(W * 0.5, H / 2, 760, (local - 12) / 14, 'rgba(255,210,90,0.28)');
@@ -423,7 +423,7 @@ export async function frame(n) {
     g.translate(W / 2 + jx, H / 2 + jy);
     g.scale(wide, wide);
     g.translate(-W / 2, -H / 2);
-    CARDS[clip.id](local);
+    CARDS[clip.id](local, clip.len);
     g.restore();
   } else {
     const image = await picture(clip, local);

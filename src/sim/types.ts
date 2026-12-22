@@ -21,6 +21,8 @@ export interface InputCommand {
   primary: boolean;
   /** Kid: hide or put on shoes. Both: ride the elevator. */
   use: boolean;
+  /** The interact or use button is still down, for things that take a moment's holding. */
+  held: boolean;
   cycle: -1 | 0 | 1;
   focus: boolean;
   holdBreath: boolean;
@@ -28,7 +30,7 @@ export interface InputCommand {
 
 export const emptyInput = (yaw = 0): InputCommand => ({
   moveX: 0, moveY: 0, yaw, pitch: 0, sprint: false, run: false, sneak: false,
-  interact: false, primary: false, use: false, cycle: 0, focus: false, holdBreath: false,
+  interact: false, primary: false, use: false, held: false, cycle: 0, focus: false, holdBreath: false,
 });
 
 export type Component = 'marbles' | 'string' | 'bell' | 'bricks' | 'toy' | 'tape';
@@ -66,11 +68,13 @@ export const SOURCE_COUGAR = -1;
 export const SOURCE_WORLD = -2;
 
 export interface Busy {
-  type: 'search' | 'shoes' | 'trap' | 'unlock' | 'break' | 'vault' | 'sniff';
+  type: 'search' | 'hide' | 'shoes' | 'trap' | 'unlock' | 'break' | 'vault' | 'sniff';
   t: number;
   dur: number;
   target: number;
   label: string;
+  /** It was begun with the use button, not the interact one. */
+  use?: boolean;
 }
 
 export type KidStatus = 'active' | 'hidden' | 'mauled' | 'escaped';

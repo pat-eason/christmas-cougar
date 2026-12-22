@@ -87,7 +87,7 @@ vents, and maul. A mauling takes a while, which is the others' chance to run.
 | Run (kid) | Shift | Push the stick all the way |
 | Sprint | Space (kid), Shift (cougar) | LB / L1, or click the left stick |
 | Search, open, maul | E | A / Cross |
-| Hide, put shoes on, use lift | F | X / Square |
+| Hide (hold), put shoes on, use lift | F | X / Square |
 | Hold breath (kid) | V or right click | RT or LT / R2 or L2 |
 | Choose a trap (kid) | Q, R | Y / Triangle, or D-pad left and right |
 | Set a trap (kid) | G or left click | RB / R1 |

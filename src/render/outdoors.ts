@@ -13,9 +13,9 @@ import { texture } from './textures';
 const MOON = new THREE.Vector3(0.05, 0.168, -1).normalize();
 const MOONLIGHT = new THREE.Vector3(-0.22, -0.5, 0.84).normalize();
 const HAZE = new THREE.Color(0x2b3c72);
-const FAIRY = [0xff4a3d, 0xffc23d, 0x57d977, 0x4fa8ff, 0xff7ad0];
+export const FAIRY = [0xff4a3d, 0xffc23d, 0x57d977, 0x4fa8ff, 0xff7ad0];
 
-const seeded = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+export const seeded = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const smooth = THREE.MathUtils.smoothstep;
 
 /* ---- Lie of the land ------------------------------------------------------ */
@@ -61,7 +61,7 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * world;
 }`;
 
-const noise = /* glsl */ `
+export const noise = /* glsl */ `
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float value(vec2 p) {
   vec2 i = floor(p);
@@ -158,7 +158,7 @@ void main() {
   gl_FragColor = vec4(mix(color, haze, air * (1.0 - emissive * 0.65)), 1.0);
 }`;
 
-const skyShader = /* glsl */ `
+export const skyShader = /* glsl */ `
 uniform vec3 moon;
 uniform vec3 haze;
 uniform float time;
@@ -260,7 +260,7 @@ function boughArt(): THREE.CanvasTexture {
 }
 
 /** A ragged line of distant treetops, tiling sideways. */
-function woodsArt(seed: number): THREE.CanvasTexture {
+export function woodsArt(seed: number): THREE.CanvasTexture {
   const { c, g } = canvas(1024, 128);
   const r = seeded(seed);
   g.fillStyle = '#fff';

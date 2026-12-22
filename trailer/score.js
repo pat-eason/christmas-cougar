@@ -393,7 +393,7 @@ export async function score() {
       }
     }
     crash(bar(32), 0.16);
-    crash(bar(35), 0.14, 1.2); // the pounce
+    crash(bar(35, 2), 0.14, 1.2); // the pounce
     crash(bar(39), 0.16, 1.4); // the fast cuts
     // Xylophone tumble through the scuffle.
     [37, 38].forEach((n) => RUN.forEach((note, i) => musicBox(bar(n, i * 0.375), up(note, n === 38 ? 1 : 0), 0.09, i / 8 - 0.4)));

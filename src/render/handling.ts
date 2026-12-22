@@ -153,7 +153,7 @@ export class Handling {
       goal.copy(gap).multiplyScalar(THREE.MathUtils.clamp(d - apart, -0.15, most) / d);
     };
     const { busy } = kid;
-    if (busy?.type === 'search') stand(nearest(world.map.furniture[busy.target], kid), 0.3, 0.8);
+    if (busy?.type === 'search' || busy?.type === 'hide') stand(nearest(world.map.furniture[busy.target], kid), 0.3, 0.8);
     else if (busy?.type === 'unlock') stand(this.level.handle(world.map.doors[busy.target], kid), 0.29, 1.1);
     else if (this.reach) stand(this.reach.at, 0.3, 0.3);
     if (busy?.type === 'vault') {
@@ -202,12 +202,30 @@ export class Handling {
 
     if (this.move) model.act(this.diving());
     else if (busy === 'search') model.act(this.searching(this.world.map.furniture[kid.busy!.target], t));
+    else if (busy === 'hide') model.act(this.sneakingIn(this.world.map.furniture[kid.busy!.target], t));
     else if (busy === 'shoes') model.act(this.lacing(t));
     else if (busy === 'trap') model.act(this.rigging(t));
     else if (busy === 'unlock') model.act(this.unlocking(this.level.handle(this.world.map.doors[kid.busy!.target], kid), t));
     else if (busy === 'vault') model.act(this.vaulting(vaultPath(this.world, kid, t).rail, t));
     else if (this.reach) model.act(this.reaching(this.reach));
     else if (this.crawl > 0.01) model.act(this.crawling(phase, time));
+  }
+
+  /** Crouched at the edge, easing it open and checking over a shoulder. */
+  private sneakingIn(p: Furniture, t: number): KidAct {
+    const { frame } = this;
+    const k = ramp(t, 0, 0.2);
+    const h = p.spec.hide === 'under' ? 0.2 : THREE.MathUtils.clamp(p.spec.h * 0.6, 0.3, 0.72);
+    const glance = held(t, 0.2, 0.55, 0.14, 0.14);
+    const hold = (side: 'L' | 'R'): Hold => {
+      const s = side === 'L' ? -1 : 1;
+      return { at: frame.spot(s * (0.06 + ramp(t, 0.15, 0.75) * 0.17), h, 0.27), k, along: frame.dir(s * 0.1, 0.5, 0.8), face: frame.dir(s * 0.7, 0, 0.6), pole: frame.dir(s, -0.2, -0.3) };
+    };
+    const low = p.spec.hide === 'under' ? 1 : 0.35;
+    return {
+      k, hips: 0.42 - low * 0.18, tilt: -0.25 - low * 0.3, curl: -0.35, nod: 0.15 - glance * 0.1, look: glance * 1.1, twist: glance * 0.3,
+      hands: { L: hold('L'), R: hold('R') }, face: { eyes: 3, brow: 2, mouth: 'worry' },
+    };
   }
 
   private searching(p: Furniture, t: number): KidAct {

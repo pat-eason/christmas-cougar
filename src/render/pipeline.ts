@@ -87,6 +87,7 @@ export class Pipeline {
   };
   private height = 448;
   aspect = 16 / 9;
+  private shown = { width: 1280, height: 720 };
 
   constructor(readonly canvas: HTMLCanvasElement) {
     THREE.ColorManagement.enabled = false;
@@ -106,7 +107,6 @@ export class Pipeline {
       depthTest: false,
     }));
     this.postScene.add(this.quad);
-    window.addEventListener('resize', () => this.resize());
     this.resize();
   }
 
@@ -115,11 +115,17 @@ export class Pipeline {
     this.resize();
   }
 
-  resize(): void {
+  /** The shape of the picture, and how large it is shown in page pixels. */
+  setScreen(aspect: number, width: number, height: number): void {
+    this.aspect = aspect;
+    this.shown = { width, height };
+    this.resize();
+  }
+
+  private resize(): void {
     const dpr = window.devicePixelRatio || 1;
-    const w = Math.max(2, this.canvas.clientWidth || window.innerWidth);
-    const h = Math.max(2, this.canvas.clientHeight || window.innerHeight);
-    this.aspect = w / h;
+    const w = Math.max(2, this.shown.width);
+    const h = Math.max(2, this.shown.height);
     const inner = this.height || Math.round(h * dpr);
     const iw = Math.round(inner * this.aspect);
     this.target.setSize(iw, inner);

@@ -5,7 +5,7 @@ import { DEFAULT_HEADSTART } from './sim/config';
 export interface Save {
   kid: KidLook;
   cougar: CougarLook;
-  settings: { resolution: string; sensitivity: number; invertY: boolean; volume: number; interlace: boolean; look?: number };
+  settings: { resolution: string; screen: string; sensitivity: number; invertY: boolean; volume: number; interlace: boolean; look?: number };
   /** Which list of hairstyles `kid.hair` counts along. */
   styles?: number;
   /** The opening story has been watched, or skipped. */
@@ -22,7 +22,7 @@ const RESTYLED = [2, 5, 7, 4, 0];
 const defaults = (): Save => ({
   kid: { ...DEFAULT_KID },
   cougar: { ...DEFAULT_COUGAR },
-  settings: { resolution: 'ps2', sensitivity: 1, invertY: false, volume: 0.7, interlace: false, look: 2 },
+  settings: { resolution: 'ps2', screen: '4:3', sensitivity: 1, invertY: false, volume: 0.7, interlace: false, look: 2 },
   styles: 2,
   practice: { map: 0, teammates: 1, prey: 2, opponent: true, headstart: DEFAULT_HEADSTART },
 });

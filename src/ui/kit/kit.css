@@ -176,6 +176,15 @@
 @keyframes cc-pop { from { transform: scale(0.6); } }
 @keyframes cc-bounce { 50% { transform: translateY(-4px) scale(1.08); } }
 
+/* The surround: a dark track hugging the pill, with gold running round it from the top left. */
+.cc-prompt--hold, .cc-prompt--busy { position: relative; height: 3rem; margin: 0 0.4rem; box-shadow: 0 0.6rem 1.2rem rgba(5, 3, 20, 0.45); }
+.cc-prompt--busy { background-color: var(--berry); animation: none; }
+.cc-prompt--busy .cc-glyph { transform: scale(0.9) translateY(2px); animation: none; }
+.cc-prompt__track { position: absolute; left: -0.4rem; top: -0.4rem; width: calc(100% + 0.8rem); height: calc(100% + 0.8rem); overflow: visible; pointer-events: none; }
+.cc-prompt__track rect { fill: none; rx: 1.9rem; ry: 1.9rem; stroke: var(--ink); stroke-width: 0.75rem; }
+.cc-prompt__track rect + rect { stroke: var(--gold); stroke-width: 0.42rem; stroke-dasharray: var(--p, 0) 1; }
+.cc-prompt--hold .cc-prompt__track rect + rect { stroke: rgba(255, 220, 130, 0.45); stroke-width: 0.18rem; stroke-dasharray: none; }
+
 .cc-prompts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); }
 
 .cc-hints {
@@ -191,39 +200,6 @@
 }
 .cc-hint { display: inline-flex; align-items: center; gap: 0.35rem; }
 .cc-hint .cc-glyph { height: 1.45rem; }
-
-/* --------------------------------------------------------------- progress */
-
-.cc-ring {
-  --p: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  text-shadow: 0 2px 0 var(--ink), 0 0 6px var(--ink);
-}
-.cc-ring__dial {
-  display: grid;
-  place-items: center;
-  width: 4.6rem;
-  height: 4.6rem;
-  border: 4px solid var(--ink);
-  border-radius: 50%;
-  background: conic-gradient(var(--gold) calc(var(--p) * 1turn), var(--night-700) 0);
-  box-shadow: 0 5px 0 var(--ink);
-}
-.cc-ring__dial > span {
-  display: grid;
-  place-items: center;
-  width: 3.1rem;
-  height: 3.1rem;
-  background: var(--night-800);
-  border: 3px solid var(--ink);
-  border-radius: 50%;
-}
-.cc-ring__dial svg { width: 1.8rem; height: 1.8rem; }
 
 /* ----------------------------------------------------------------- meters */
 
@@ -436,7 +412,7 @@
 
 .cc-comic {
   font-family: var(--font-display);
-  font-size: clamp(2.2rem, 7vw, 5rem);
+  font-size: clamp(2.2rem, 7cqw, 5rem);
   color: var(--gold);
   white-space: nowrap;
   text-shadow:
@@ -534,7 +510,7 @@
   border-radius: 50%;
   animation: cc-fall linear infinite;
 }
-@keyframes cc-fall { to { transform: translate(3rem, 110vh); } }
+@keyframes cc-fall { to { transform: translate(3rem, 110cqh); } }
 .cc-loading__scene { position: relative; flex: 1; width: min(34rem, 100%); min-height: 8rem; }
 .cc-loading__scene svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .cc-loading__peek { animation: cc-peek 4.2s ease-in-out infinite; }

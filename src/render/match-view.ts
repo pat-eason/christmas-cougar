@@ -9,6 +9,7 @@ import { forward, hearing, isCrawling, canSee } from '../sim/world';
 import { CougarModel, type CougarMood } from './cougar-model';
 import { KidModel } from './kid-model';
 import { Effects, MaulCloud } from './effects';
+import { Surroundings } from './surroundings';
 import { FirstPerson } from './first-person';
 import { groundAt } from './footing';
 import { Handling, reachFor, tossFrom, vaultPath } from './handling';
@@ -48,6 +49,7 @@ export class MatchView {
   readonly camera = new THREE.PerspectiveCamera(72, 16 / 9, 0.06, 90);
   readonly level: Level;
   private readonly effects: Effects;
+  private readonly around: Surroundings;
   private readonly cougar: CougarModel;
   private readonly kids: KidModel[];
   private readonly handling: Handling[];
@@ -76,11 +78,12 @@ export class MatchView {
     this.scene.background = shared.fogColor.value;
     this.level = new Level(world.map);
     this.effects = new Effects(world.map);
+    this.around = new Surroundings(world.map);
     // A little rim light keeps figures readable in the dark.
     this.cougar = new CougarModel(local.cougarLook, { rim: 0.5 });
     this.kids = world.kids.map((k) => new KidModel(this.lookFor(k.id), { rim: 0.45 }));
     this.tracks = [...world.kids, world.cougar].map((a) => ({ x: a.x, z: a.z, phase: 0, heading: a.yaw }));
-    this.scene.add(this.level.root, this.effects.root, this.cougar.root, ...this.kids.map((k) => k.root));
+    this.scene.add(this.around.root, this.level.root, this.effects.root, this.cougar.root, ...this.kids.map((k) => k.root));
     this.handling = this.kids.map((k) => new Handling(k, world, this.level, this.effects));
     this.prowling = new Prowling(this.cougar, world, this.level, this.effects);
     this.mine = local.side === 'kid' ? new FirstPerson(local.kidLook, this.scene) : null;
@@ -88,7 +91,10 @@ export class MatchView {
     // The pipeline calls this just before drawing, once the camera is in place.
     this.scene.userData.prepare = (renderer: THREE.WebGLRenderer, camera: THREE.Camera) => {
       const kid = local.side === 'kid' ? world.kids[local.id] : null;
+      // Lamps indoors have no business casting shadows on the neighbours.
+      this.around.root.visible = false;
       this.level.shadows(renderer, this.scene, camera, kid?.status === 'active' && !this.offstage ? [this.kids[local.id].root] : []);
+      this.around.root.visible = true;
     };
   }
 
@@ -174,6 +180,7 @@ export class MatchView {
     this.offstage = false;
     // The camera from last frame says which floors can possibly be seen.
     this.level.update(world, time, this.camera.position.y);
+    this.around.update(time);
     if (world.phase === 'hunt' && this.huntStart > time) this.huntStart = time;
     shared.night.value = this.local.side === 'cougar' ? 1 : 0;
     this.effects.update(world, dt, this.local.side === 'cougar' ? world.cougar.focus : 0, true);
@@ -206,7 +213,7 @@ export class MatchView {
         phase: t.phase, speed: kid.speed, sneaking: kid.sneaking, time,
         sprinting: kid.sprinting, scared: near, panting: kid.stamina < KID.pantBelow, holding: kid.holding,
         wind: this.exposure(i, kid, dt),
-        busy: kid.busy && kid.busy.type !== 'sniff' && kid.busy.type !== 'break' ? kid.busy.type : null,
+        busy: kid.busy && kid.busy.type !== 'sniff' && kid.busy.type !== 'break' && kid.busy.type !== 'hide' ? kid.busy.type : null,
       });
       this.handling[i].perform(kid, t.phase, time);
       const searching = kid.busy?.type === 'search' ? kid.busy.t : 0;
@@ -338,7 +345,7 @@ export class MatchView {
       this.slide(dt);
       return;
     }
-    const low = kid.sneaking || isCrawling(world.map, kid) || kid.busy?.type === 'trap'
+    const low = kid.sneaking || isCrawling(world.map, kid) || kid.busy?.type === 'trap' || kid.busy?.type === 'hide'
       || (kid.busy?.type === 'search' && world.map.furniture[kid.busy.target].spec.h < 1);
     const eye = kid.busy?.type === 'shoes' ? 0.72 : low ? KID.eyeSneak : KID.eyeStand;
     const want = kid.y + eye;
@@ -443,6 +450,7 @@ export class MatchView {
 
   dispose(): void {
     this.level.dispose();
+    this.around.dispose();
     this.effects.dispose();
     this.leftovers.forEach((l) => l.dispose());
     this.cloud?.view.dispose();
