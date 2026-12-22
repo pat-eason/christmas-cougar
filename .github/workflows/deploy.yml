@@ -69,12 +69,15 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
           curl --fail --silent --show-error --location --retry 5 https://apps.pateason.dev/christmas-cougar/ | grep -F '/christmas-cougar/assets/'
+          curl --fail --silent --show-error https://apps.pateason.dev/christmas-cougar/ | grep -F 'property="og:image" content="https://apps.pateason.dev/christmas-cougar/og.jpg"'
+          curl --fail --silent --show-error --output /dev/null --write-out '%{content_type}\n' https://apps.pateason.dev/christmas-cougar/og.jpg | grep -Fx 'image/jpeg'
           curl --fail --silent --show-error --output /dev/null https://apps.pateason.dev/christmas-cougar/models/characters.glb
           timeout 15s node --input-type=module <<'JS'
+          import { PROTOCOL } from './src/net/protocol.ts';
           const socket = new WebSocket('wss://apps.pateason.dev/christmas-cougar/ws', {
             headers: { origin: 'https://apps.pateason.dev' },
           });
-          socket.onopen = () => socket.send(JSON.stringify({ t: 'create', v: 1, looks: {} }));
+          socket.onopen = () => socket.send(JSON.stringify({ t: 'create', v: PROTOCOL, looks: {} }));
           socket.onerror = () => process.exit(1);
           socket.onmessage = ({ data }) => {
             const message = JSON.parse(data);
